@@ -70,6 +70,11 @@ export const ATT = {
     std:{name:'Standard'},
     padded:{name:'Padded Stock', cls:['rifle','bolt','smg','ar','lmg','shotgun'], recoil:.75, mob:-.02},
     light:{name:'Lightweight Stock', cls:['rifle','bolt','smg','ar','shotgun'], recoil:1.15, mob:.05}}},
+  muzzle:{label:'MUZZLE', opts:{
+    none:{name:'None'},
+    supp:{name:'Suppressor', cls:['rifle','bolt','smg','ar','lmg','pistol'], sup:true, range:.88, mob:-.02},
+    comp:{name:'Compensator', cls:['rifle','smg','ar','lmg'], recoil:.8, mob:-.01},
+    flash:{name:'Flash Hider', cls:['rifle','bolt','smg','ar','lmg'], flashH:true, acc:.95}}},
   under: {label:'UNDERBARREL', opts:{
     none:{name:'None'},
     grip:{name:'Foregrip', cls:['smg','ar','lmg'], recoil:.8, acc:.9},
@@ -77,7 +82,7 @@ export const ATT = {
 };
 export const ATT_SLOTS = Object.keys(ATT);
 export function attAllowed(wid, slot, opt){const o=ATT[slot].opts[opt];return !o.cls||o.cls.includes(WEAPONS[wid].cls);}
-export function defaultAtt(){return {optic:'iron',barrel:'std',mag:'std',stock:'std',under:'none'};}
+export function defaultAtt(){return {optic:'iron',barrel:'std',muzzle:'none',mag:'std',stock:'std',under:'none'};}
 
 // Effective stats after attachments
 export function effStats(wid, att){
@@ -85,7 +90,7 @@ export function effStats(wid, att){
   let mob=0;
   for(const s of ATT_SLOTS){const o=ATT[s].opts[w.att[s]];if(!o||!attAllowed(wid,s,w.att[s])){w.att[s]=Object.keys(ATT[s].opts)[0];continue;}
     if(o.zoom)w.zoom=o.zoom;if(o.range)w.range*=o.range;if(o.acc){w.spread*=o.acc;w.ads*=o.acc;}if(o.magX)w.mag=Math.round(w.mag*o.magX);
-    if(o.rl)w.rl*=o.rl;if(o.recoil)w.recoil*=o.recoil;if(o.mob)mob+=o.mob;if(o.melee)w.bayonet=true;if(o.adsTime)w.adsTime=o.adsTime;}
+    if(o.rl)w.rl*=o.rl;if(o.recoil)w.recoil*=o.recoil;if(o.mob)mob+=o.mob;if(o.melee)w.bayonet=true;if(o.sup)w.sup=true;if(o.flashH)w.flashH=true;if(o.adsTime)w.adsTime=o.adsTime;}
   w.mob=b.mob+mob;w.scoped=w.att.optic!=='iron';
   if(w.att.mag==='ext')w.res=Math.round(w.res*1.3);
   // first-person pose
