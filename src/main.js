@@ -619,7 +619,7 @@ function fire(){
   pl.sprint=false;ws.mag--;pl.fireCool=w.rate;stats.shots++;pl.lastShot=time;gunShot(w);
   const mw=new V3();if(TP&&pModel){pModel.muz.getWorldPosition(mw);if(!w.sup)emit('mflash',mw,1);pModel.fireT=.3;}else{const mz=pl.vm[pl.cur].userData.muz;if(!w.sup){mz.add(mflash);mflash.visible=true;mflash.material.rotation=Math.random()*6;mflash.scale.setScalar(rnd(.25,.45)*(w.flashH?.45:1));setTimeout(()=>mflash.visible=false,45);}
   mz.getWorldPosition(mw);mw.applyMatrix4(camera.matrixWorld);}emit('msmoke',mw,w.sup?2:1);ejectShell(w);muzzleLight.position.copy(mw);playerShotFx(w,mw);
-  const moving=Math.hypot(pl.vel.x,pl.vel.z)>1;const sp=lerp(w.spread*(moving?1.6:1)*(pl.stance?0.7:1),w.ads,pl.ads);
+  const moving=Math.hypot(pl.vel.x,pl.vel.z)>1;const sp=lerp(w.spread*(moving?1.6:1)*(pl.stance===2?.45:pl.stance?0.7:1),w.ads,pl.ads);
   const o=eyePos();let kills=0;U.hit=false;
   for(let pi=0;pi<(w.pellets||1);pi++){
     let d=camFwd();d.x+=rnd(-sp,sp);d.y+=rnd(-sp,sp);d.z+=rnd(-sp,sp);d.normalize();
@@ -845,9 +845,9 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(state!=='play')return;
   if(e.code==='KeyR')startReload();if(e.code==='Digit1')switchW(0);if(e.code==='Digit2')switchW(1);if(e.code==='KeyF')tryPickup();if(e.code==='KeyB')toggleCam();
   if(e.code==='KeyG')throwNade(false);if(e.code==='KeyV')meleeAtk();
-  if(e.code==='Space'&&pl.onG){if(pl.stance)pl.stance=0;else{pl.vel.y=5.2;pl.onG=false;}}
-  if(e.code==='KeyC'||e.code==='ControlLeft'){pl.stance=pl.stance===1?0:1;}
-  if(e.code==='KeyZ'){pl.stance=pl.stance===2?0:2;}
+  if(e.code==='Space'&&pl.onG){if(pl.stance)setStance(pl.stance===2?1:0);else{pl.vel.y=5.2;pl.onG=false;}}
+  if(e.code==='KeyC'||e.code==='ControlLeft'){setStance(pl.stance===1?0:1);}
+  if(e.code==='KeyZ'){setStance(pl.stance===2?0:2);}
   if(e.code==='KeyQ'){switchW((pl.cur+1)%2);}
 });
 addEventListener('keyup',e=>{keys[e.code]=false;if(!S.crouchToggle&&(e.code==='KeyC'||e.code==='ControlLeft'))pl.stance=0;});
@@ -865,8 +865,14 @@ addEventListener('touchend',tend);addEventListener('touchcancel',tend);
 function tbtn(id,down,up){const el=$(id);el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();el.classList.add('act');down&&down(e);},{passive:false});el.addEventListener('touchend',e=>{e.preventDefault();if(id!=='tAds'&&id!=='tSprint')el.classList.remove('act');up&&up(e);},{passive:false});}
 tbtn('tFire',e=>{const t=e.changedTouches[0];tState.fid=t.identifier;tState.fx=t.clientX;tState.fy=t.clientY;tState.fire=true;pl.trig=true;});
 tbtn('tAds',()=>{pl.adsOn=!pl.adsOn;$('tAds').classList.toggle('act',pl.adsOn);if(pl.adsOn&&S.aimAssist)aimAssist();});
-tbtn('tJump',()=>{if(pl.onG){if(pl.stance)pl.stance=0;else{pl.vel.y=5.2;pl.onG=false;}}});
-tbtn('tCrouch',()=>{if(trySlide())return;pl.stance=pl.stance===1?0:1;});
+tbtn('tJump',()=>{if(pl.onG){if(pl.stance)setStance(pl.stance===2?1:0);else{pl.vel.y=5.2;pl.onG=false;}}});
+let crouchHold=null;
+setInterval(()=>{const c=$('tCrouch'),p=$('tProne');if(c)c.classList.toggle('on',pl.stance===1);if(p)p.classList.toggle('on',pl.stance===2);},200);
+function setStance(n){if(n===pl.stance)return;if(n===2){if(!pl.onG)return;pl.sprint=false;tState.sprint=false;$('tSprint').classList.remove('act');if(pl.leanT){pl.leanT=0;setLean(0);}}
+  const was=pl.stance;pl.stance=n;try{(n===2?SND.proneDown:SND.proneUp)();}catch(e){}if(n===2&&was!==2)emit('dust',pl.pos.clone().add(new V3(0,.1,0)),2);
+  ['tCrouch','tProne'].forEach(id=>$(id).classList.toggle('on',(id==='tCrouch'&&n===1)||(id==='tProne'&&n===2)));}
+tbtn('tCrouch',()=>{if(trySlide())return;clearTimeout(crouchHold);crouchHold=setTimeout(()=>{crouchHold='p';setStance(2);},450);},()=>{if(crouchHold==='p'){crouchHold=null;return;}clearTimeout(crouchHold);crouchHold=null;setStance(pl.stance===1?0:1);});
+tbtn('tProne',()=>{if(pl.slideT>0)return;setStance(pl.stance===2?0:2);});
 tbtn('tReload',()=>startReload());tbtn('tNade',()=>throwNade(false));tbtn('tMelee',()=>meleeAtk());tbtn('tSwap',()=>switchW((pl.cur+1)%2));tbtn('tPick',()=>tryPickup());tbtn('tCam',()=>toggleCam());
 tbtn('tAct',()=>{tState.act=true;},()=>{tState.act=false;});
 tbtn('tPause',()=>pauseGame());
@@ -888,6 +894,7 @@ function updPlayerModel(dt,hs){const s=pModel;s.g.position.copy(pl.pos);s.g.rota
   s.pose=pl.stance===2&&s.full?'prone':null;s.pistol=WEAPONS[wid].cls==='pistol';
   if(s.full){if(pl.reload>0&&!(s._rl>0))animOnce(s,'reload');if(pl.melee>0&&!(s._ml>0))animOnce(s,'melee');if(pl.nades<(s._nd??pl.nades))animOnce(s,'throw');}s._rl=pl.reload;s._ml=pl.melee;s._nd=pl.nades;
   animRun(s,hs>.3?1:0,dt,hs,pl.stance===1?1:0);
+  if(pl.stance===2&&s.full){s._crawl=(s._crawl||0)+dt*hs*3.2;const k=hs>.3?1:0;s.g.rotation.y+=Math.sin(s._crawl)*.09*k;s.g.position.x+=Math.cos(pl.yaw)*Math.sin(s._crawl)*.05*k;s.g.position.z-=Math.sin(pl.yaw)*Math.sin(s._crawl)*.05*k;if(k&&Math.floor(s._crawl/Math.PI)!==Math.floor((s._crawl-dt*hs*3.2)/Math.PI))emit('dust',pl.pos.clone().add(new V3(0,.05,0)),1);}
   const ty=s.full?0:pl.stance===2?.16:pl.stance===1?-.12:0,tr=s.full?0:pl.stance===2?1.42:pl.stance===1?.22:0;s.rig.position.y=lerp(s.rig.position.y,ty,Math.min(1,dt*8));s.rig.rotation.x=lerp(s.rig.rotation.x,tr,Math.min(1,dt*8));
   if(s.spine){s.g.updateMatrixWorld(true);const ax=new V3(Math.cos(pl.yaw),0,-Math.sin(pl.yaw));_q1.setFromAxisAngle(ax,clamp(pl.pitch,-1,1)*.75*(pl.stance===2?.3:1));s.spine.parent.getWorldQuaternion(_q2);_q3.copy(_q2).multiply(s.spine.quaternion);_q3.premultiply(_q1);s.spine.quaternion.copy(_q2.invert().multiply(_q3));}}
 function tpCamera(dt,sk,hs){const a=pl.ads;const back=lerp(pl.stance===2?2.3:3.0,1.45,a),side=lerp(.6,.48,a),up=lerp(pl.stance===2?.15:.3,.16,a);
@@ -1034,8 +1041,8 @@ if(NATIVE){try{CapApp.addListener('backButton',()=>{if(state==='play')pauseGame(
 function goFull(){if(NATIVE||ELECTRON)return;const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}}
 if(isTouch)addEventListener('pointerdown',goFull,{capture:true});
 // ---- PUBG-style layout editor: drag any control, set its size and opacity, save / reset ----
-const HUD_IDS=['tLeanL','tLeanR','tChat','tStreak','tFire','tAds','tReload','tNade','tMelee','tSwap','tCrouch','tJump','tSprint','tCam','tPause','tPick','tAct'];
-const HUD_NAMES={tFire:'FIRE',tAds:'AIM',tReload:'RELOAD',tNade:'GRENADE',tMelee:'KNIFE',tSwap:'SWAP',tCrouch:'CROUCH',tJump:'JUMP',tSprint:'SPRINT',tCam:'CAMERA',tPause:'PAUSE',tPick:'PICK UP',tAct:'HOLD ACTION'};
+const HUD_IDS=['tProne','tLeanL','tLeanR','tChat','tStreak','tFire','tAds','tReload','tNade','tMelee','tSwap','tCrouch','tJump','tSprint','tCam','tPause','tPick','tAct'];
+const HUD_NAMES={tFire:'FIRE',tAds:'AIM',tReload:'RELOAD',tNade:'GRENADE',tMelee:'KNIFE',tSwap:'SWAP',tCrouch:'CROUCH',tProne:'PRONE',tJump:'JUMP',tSprint:'SPRINT',tCam:'CAMERA',tPause:'PAUSE',tPick:'PICK UP',tAct:'HOLD ACTION'};
 let HUDL={};try{HUDL=JSON.parse(localStorage.getItem('ir_hud')||'{}')||{};}catch(e){HUDL={};}
 function applyHud(){for(const id of HUD_IDS){const el=$(id);if(!el)continue;const L=HUDL[id];
   if(L){el.style.left=(L.x*100)+'%';el.style.top=(L.y*100)+'%';el.style.right='auto';el.style.bottom='auto';el.style.margin='0';el.style.transform=`translate(-50%,-50%) scale(${L.s})`;el.style.opacity=L.o;}
@@ -1951,6 +1958,8 @@ Object.assign(SND,{
   medal:(big)=>{if(!A.ctx)return;const c=A.ctx,t=c.currentTime+.02;(big?[523,659,784,1046]:[784,1046]).forEach((fq,i)=>{const o=c.createOscillator();o.type='triangle';o.frequency.value=fq;const g=c.createGain();g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.09,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.45);o.connect(g);g.connect(A.sfx);o.start(t+i*.09);o.stop(t+i*.09+.5);});},
   radio:()=>sfxN({type:'bandpass',f0:2600,f1:1800,d:.07,vol:.09,q:4}),
   slide:()=>sfxN({type:'lowpass',f0:900,f1:200,d:.6,vol:.35}),
+  proneDown:()=>sfxN({type:'lowpass',f0:600,f1:120,d:.35,vol:.45}),
+  proneUp:()=>sfxN({type:'lowpass',f0:500,f1:900,d:.22,vol:.2}),
   plane:()=>{sfxN({type:'lowpass',f0:500,f1:120,d:5,vol:.5,thump:.3,tf:70});sfxN({type:'bandpass',f0:300,f1:900,d:4,vol:.25,q:2,delay:.5});},
   thunder:(d)=>{sfxN({type:'lowpass',f0:400,f1:40,d:3.5,vol:1.1,thump:1.2,tf:45,delay:d});sfxN({type:'lowpass',f0:1500,f1:200,d:.6,vol:.4,delay:d});},
   imp:(s,dist)=>{if(dist>40)return;const v=clamp(1.2-dist/35,.08,1);

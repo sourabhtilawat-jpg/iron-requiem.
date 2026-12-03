@@ -163,10 +163,12 @@ body.play.touch #touch{display:block}
 #joyK{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
 .tb{position:absolute;border-radius:50%;background:rgba(20,20,16,.45);border:2px solid rgba(255,255,255,.35);color:#fff;font-family:Oswald;font-size:12px;letter-spacing:1px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05}
 .tb.act{background:rgba(192,80,58,.6)}
+.tb.on{background:rgba(233,196,106,.38);border-color:#e9c46a;color:#fff}
 #tFire{width:84px;height:84px;right:28px;bottom:120px;font-size:15px;border-color:rgba(255,120,90,.7)}
 #tAds{width:62px;height:62px;right:126px;bottom:150px}
 #tJump{width:54px;height:54px;right:40px;bottom:40px}
 #tCrouch{width:54px;height:54px;right:104px;bottom:30px}
+#tProne{width:50px;height:50px;right:230px;bottom:30px;font-size:10px}
 #tReload{width:52px;height:52px;right:124px;bottom:224px}
 #tNade{width:50px;height:50px;right:40px;bottom:222px}
 #tMelee{width:46px;height:46px;right:186px;bottom:84px}
@@ -186,6 +188,7 @@ body.touch #tPause{top:8px;right:10px}
  #tAds{width:56px;height:56px;right:108px;bottom:118px}
  #tJump{width:48px;height:48px;right:30px;bottom:24px}
  #tCrouch{width:48px;height:48px;right:90px;bottom:20px}
+ #tProne{width:44px;height:44px;right:204px;bottom:20px}
  #tSwap{width:46px;height:46px;right:150px;bottom:20px}
  #tMelee{width:44px;height:44px;right:174px;bottom:76px}
  #tReload{width:48px;height:48px;right:108px;bottom:186px}
@@ -297,6 +300,7 @@ body.touch #modeHud{top:58px;font-size:14px}
   <div class="tb" id="tAds">AIM</div>
   <div class="tb" id="tJump">JUMP</div>
   <div class="tb" id="tCrouch">CROUCH</div>
+  <div class="tb" id="tProne">PRONE</div>
   <div class="tb" id="tReload">RELOAD</div>
   <div class="tb" id="tNade">NADE</div>
   <div class="tb" id="tMelee">KNIFE</div>
@@ -327,7 +331,7 @@ body.touch #modeHud{top:58px;font-size:14px}
     <button class="mbtn" data-a="hudedit">Customize Buttons</button>
     <button class="mbtn" data-a="exit" id="exitBtn">Exit Game</button>
   </div>
-  <div class="ver">Build 0.7 · 10-mission campaign · Skirmish · Survival · Best with headphones</div>
+  <div class="ver">Build 0.8 · 10-mission campaign · Skirmish · Survival · Best with headphones</div>
 </div>
 
 <div class="scr" id="missions"><div class="dossier">
