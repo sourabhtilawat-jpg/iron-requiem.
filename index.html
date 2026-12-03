@@ -313,6 +313,41 @@ body:not(.br) #brArm{display:none}body.br #ks{display:none}#brArm span{position:
 .day small{display:block;font-size:9px;color:#aaa}.day b{display:block;font-size:15px;color:#e9c46a}.day span{font-size:9px;color:#aaa}.day.got{opacity:.45}.day.now{border-color:#e9c46a;background:rgba(233,196,106,.15);box-shadow:0 0 10px rgba(233,196,106,.35)}
 #feed em.hs{color:#ff6a5a;font-style:normal}
 @media (max-width:700px){.achl{grid-template-columns:1fr}}
+
+/* ---- lobby ---- */
+#menu{display:none;padding:0!important;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.15) 38%,transparent 60%,rgba(0,0,0,.35) 100%),linear-gradient(0deg,rgba(0,0,0,.6) 0%,transparent 30%)!important}
+#menu.on{display:block}
+#menu .logo{position:absolute;left:3.2vw;top:62px;font-size:min(54px,10vh)!important;line-height:.9!important;margin:0!important;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+#menu .logo span{font-size:12px!important;letter-spacing:8px}
+.lb-top{position:absolute;left:0;right:0;top:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 2.4vw;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0))}
+.lb-player #menuRank{display:flex;align-items:center;gap:8px;margin:0}.lb-player .xpbar{width:120px}
+.lb-res{display:flex;gap:8px;align-items:center}.lb-chip{background:rgba(0,0,0,.5);border:1px solid rgba(233,196,106,.45);color:#e9c46a;padding:4px 10px;border-radius:14px;font:600 12px 'Oswald',sans-serif;letter-spacing:1px}
+.lb-ico{position:relative;width:36px;height:36px;border-radius:8px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:17px;cursor:pointer}
+.lb-ico i{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#e5534b;display:none}
+.lb-nav{position:absolute;left:3.2vw;top:calc(62px + min(54px,10vh)*2 + 40px);display:flex;flex-direction:column;gap:6px}
+.lb-nav button{display:flex;align-items:center;gap:10px;width:168px;padding:7px 12px;background:linear-gradient(90deg,rgba(20,20,16,.75),rgba(20,20,16,.25));border:0;border-left:3px solid rgba(233,196,106,.0);color:#e8e2cc;font:500 14px 'Oswald',sans-serif;letter-spacing:2px;text-transform:uppercase;cursor:pointer;text-align:left}
+.lb-nav button:hover,.lb-nav button:active{border-left-color:#e9c46a;background:linear-gradient(90deg,rgba(60,52,30,.8),rgba(20,20,16,.25))}.lb-nav i{font-style:normal;width:20px;text-align:center}
+.lb-event{position:absolute;right:2.4vw;top:62px;width:250px;padding:10px 14px;text-align:left;border:1px solid rgba(233,196,106,.6);background:linear-gradient(135deg,rgba(120,40,25,.85),rgba(30,20,14,.85));color:#fff;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.lb-event small{display:block;color:#e9c46a;font:600 10px 'Oswald',sans-serif;letter-spacing:3px}.lb-event b{display:block;font:700 22px 'Oswald',sans-serif;letter-spacing:3px}.lb-event span{font-size:11px;color:#ddd}
+.lb-chal{position:absolute;right:2.4vw;top:160px;width:250px;padding:7px 12px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);font:500 12px 'Oswald',sans-serif;color:#ddd;letter-spacing:1px;cursor:pointer}
+.lb-chal b{color:#e9c46a}.lb-chal i{display:block;height:3px;background:#e9c46a;margin-top:4px}
+.lb-play{position:absolute;right:2.4vw;bottom:22px;width:min(360px,42vw);display:flex;flex-direction:column;gap:8px}
+.lb-modes{display:flex;gap:4px}.lb-modes button{flex:1;padding:6px 0;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);color:#bbb;font:500 11px 'Oswald',sans-serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+.lb-modes button.on{background:rgba(233,196,106,.2);border-color:#e9c46a;color:#fff}
+.lb-mode{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);padding:8px 12px}.lb-mode small{display:block;font:500 9px 'Oswald',sans-serif;letter-spacing:3px;color:#999}.lb-mode b{display:block;font:700 20px 'Oswald',sans-serif;letter-spacing:3px;color:#fff}.lb-mode span{font-size:12px;color:#cfc6a8}
+.lb-start{height:58px;border:0;background:linear-gradient(180deg,#f2c94c,#d9a521);color:#1c1608;font:700 26px 'Oswald',sans-serif;letter-spacing:8px;cursor:pointer;box-shadow:0 6px 24px rgba(217,165,33,.35),inset 0 -3px 0 rgba(0,0,0,.2);clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
+.lb-start:active{transform:translateY(1px);filter:brightness(1.1)}
+#menu .ver{position:absolute;left:3.2vw;bottom:8px;font-size:10px;opacity:.55}
+body.hedit #menu{visibility:hidden}body.hedit #hudEdit{background:radial-gradient(circle at 50% 40%,rgba(40,44,36,.85),rgba(10,10,8,.95))}
+#tStreak{font-size:12px;line-height:1;flex-direction:column}#tStreak small{font-size:7.5px;letter-spacing:.5px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* panels restyle */
+.panel{background:linear-gradient(180deg,rgba(22,22,18,.94),rgba(12,12,10,.96))!important;border:1px solid rgba(233,196,106,.25)!important;border-top:3px solid #e9c46a!important;box-shadow:0 20px 60px rgba(0,0,0,.75)!important;backdrop-filter:blur(4px)}
+.panel h2{letter-spacing:6px}
+.mmap{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(60,58,44,.6),rgba(20,20,16,.6))!important;transition:transform .12s}
+.mmap.on{box-shadow:0 0 0 2px #e9c46a inset,0 0 20px rgba(233,196,106,.25)}
+@media (max-height:520px){#menu .logo{top:54px;font-size:38px!important}#menu .logo span{font-size:10px!important}.lb-nav{top:162px;gap:3px}.lb-nav button{padding:4px 10px;font-size:12px;width:138px}.lb-event{top:54px;width:210px;padding:6px 10px}.lb-event b{font-size:17px}.lb-event span{font-size:10px}.lb-chal{top:136px;width:210px}.lb-start{height:46px;font-size:21px}.lb-mode b{font-size:16px}.lb-play{bottom:14px}}
+
+#heBar{left:calc(50% + 70px)!important;max-width:min(60vw,560px)!important}
 </style>
 <link rel="icon" type="image/png" href="./favicon.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -383,21 +418,21 @@ body:not(.br) #brArm{display:none}body.br #ks{display:none}#brArm span{position:
 <div class="scr" id="loading"><div style="letter-spacing:6px;font-size:20px">LOADING</div><div class="bar"><i id="lbar"></i></div></div>
 
 <div class="scr" id="menu">
+  <div class="lb-top"><div class="lb-player"><div id="menuRank"></div></div>
+    <div class="lb-res"><span class="lb-chip">★ <b id="lbXP">0</b> XP</span><button class="lb-ico" data-a="daily" title="Daily reward">🎁<i id="lbGiftDot"></i></button><button class="lb-ico" data-a="career" title="Achievements">🏅</button><button class="lb-ico" data-a="settings" title="Settings">⚙</button></div></div>
   <div class="logo">IRON<br>REQUIEM<span>WORLD WAR II</span></div>
-  <div id="menuRank"></div>
-  <div class="mlist">
-    <button class="mbtn" data-a="campaign">Campaign</button>
-    <button class="mbtn" data-a="laststand">Last Stand <small style="color:#e9c46a">NEW</small></button>
-    <button class="mbtn" data-a="skirmish">Skirmish (Bots)</button>
-    <button class="mbtn" data-a="survival">Survival</button>
-    <button class="mbtn" data-a="loadout">Loadout</button>
-    <button class="mbtn" data-a="career">Career &amp; Challenges</button>
-    <button class="mbtn" data-a="settings">Settings</button>
-    <button class="mbtn" data-a="controls">Controls</button>
-    <button class="mbtn" data-a="hudedit">Customize Buttons</button>
-    <button class="mbtn" data-a="exit" id="exitBtn">Exit Game</button>
+  <div class="lb-nav">
+    <button data-a="campaign"><i>🎖</i>Missions</button><button data-a="loadout"><i>🔫</i>Loadout</button><button data-a="career"><i>📜</i>Career</button>
+    <button data-a="controls"><i>🎮</i>Controls</button><button data-a="hudedit"><i>✋</i>Buttons</button><button data-a="exit" id="exitBtn"><i>⏻</i>Exit</button>
   </div>
-  <div class="ver">Build 1.0 · 12 missions · Last Stand · Skirmish · Survival · Best with headphones</div>
+  <button class="lb-event" data-a="laststand"><small>NEW MODE</small><b>LAST STAND</b><span>Parachute in · loot · be the last one alive</span></button>
+  <div id="lbChal" class="lb-chal" data-a="career"></div>
+  <div class="lb-play">
+    <div class="lb-modes"><button data-lbm="campaign">Campaign</button><button data-lbm="br">Last Stand</button><button data-lbm="tdm">Skirmish</button><button data-lbm="surv">Survival</button></div>
+    <div id="lbMode" class="lb-mode"></div>
+    <button class="lb-start" data-a="lbstart">START</button>
+  </div>
+  <div class="ver">Build 1.2 · 12 missions · Last Stand · Skirmish · Survival</div>
 </div>
 
 <div class="scr" id="missions"><div class="dossier">
