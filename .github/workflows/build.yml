@@ -55,6 +55,7 @@ jobs:
           npx cap sync android
           # immersive full screen (hide status/nav bars, use notch area), landscape, screen stays on
           node tools/android-fullscreen.cjs
+          cp -r android-res/* android/app/src/main/res/ && echo "custom icon + splash installed"
       - name: Build APK (installable test build)
         working-directory: android
         run: ./gradlew assembleDebug

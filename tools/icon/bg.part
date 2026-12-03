@@ -1,0 +1,5 @@
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <rect width="1024" height="1024" filter="url(#smoke)" opacity=".55"/>
+  <g fill="#ffb060"><circle cx="210" cy="760" r="5" opacity=".8"/><circle cx="820" cy="700" r="4" opacity=".7"/><circle cx="760" cy="850" r="6" opacity=".6"/><circle cx="300" cy="880" r="3" opacity=".8"/><circle cx="880" cy="560" r="3" opacity=".6"/><circle cx="150" cy="600" r="4" opacity=".5"/></g>
+  <rect width="1024" height="1024" fill="url(#vig)"/>

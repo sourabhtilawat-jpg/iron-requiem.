@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
+<defs><radialGradient id="g" cx="50%" cy="48%" r="55%"><stop offset="0" stop-color="#3a2414"/><stop offset=".5" stop-color="#141210"/><stop offset="1" stop-color="#050505"/></radialGradient></defs>
+<rect width="2732" height="2732" fill="url(#g)"/>
+<image href="icon_full_round.png" x="1066" y="820" width="600" height="600"/>
+<text x="1366" y="1610" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="150" letter-spacing="22" fill="#e9dfc0">IRON REQUIEM</text>
+<text x="1366" y="1700" text-anchor="middle" font-family="Oswald" font-size="56" letter-spacing="20" fill="#c9a646">WORLD WAR II</text>
+</svg>
