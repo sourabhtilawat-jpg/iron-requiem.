@@ -1839,7 +1839,7 @@ function callout(key,cd,lines,fromKane,prob=1){if(state!=='play')return false;if
   if(fromKane){SQ.cd[key]=time+cd;chat(HEROU(),lines[i],id);return true;}const m=squadMate();if(!m)return false;SQ.cd[key]=time+cd;chat(m.name||'PVT. RUIZ',lines[i],id);return true;}
 function reply(key,lines,delay=.9,prob=1){setTimeout(()=>callout(key,3,lines,false,prob),delay*1000);}
 function clockOf(p){const a=Math.atan2(-(p.x-pl.pos.x),-(p.z-pl.pos.z));let d=((a-pl.yaw)*-1)%(Math.PI*2);if(d<0)d+=Math.PI*2;let h=Math.round(d/(Math.PI/6))%12;return h===0?12:h;}
-function contactCallout(e){const h=clockOf(e.pos);const m=squadMate();if(!m)return;SQ.cd.contact=time+10;if(isInd()){const iq=allies.find(a=>a.alive&&a.name==='NAIK IQBAL'&&a.pos.distanceTo(pl.pos)<80);if(iq)chat(iq.name,'Contact! Enemy in front!','ic_contact');else chat(m.name,`Dushman! ${h} baje!`);}else chat(m.name,`Contact! Krauts, ${h} o'clock!`,'cb_contact_'+h);}
+function contactCallout(e){const h=clockOf(e.pos);const m=squadMate();if(!m)return;SQ.cd.contact=time+10;if(isInd()){const iq=allies.find(a=>a.alive&&a.name==='NAIK IQBAL'&&a.pos.distanceTo(pl.pos)<80);if(iq)chat(iq.name,'Dushman saamne!','ic_contact');else chat(m.name,`Dushman! ${h} baje!`);}else chat(m.name,`Contact! Krauts, ${h} o'clock!`,'cb_contact_'+h);}
 function quickChat(q){$('qchat').classList.remove('on');if(state!=='play')return;SND.ui();
   const say2=(t,id)=>chat(HEROU(),t,isInd()?null:id);if(q==='warcry'){warCry();return;}
   if(q==='follow'){say2('On me! Follow me!','cb_q_follow');SQ.orders='follow';allies.forEach(a=>{a.target=null;a.hold=null;});reply('r_follow',CL.follow);}
@@ -2897,11 +2897,11 @@ LEVELS[101]={front:'ind',units:'3rd Indian Motor Brigade · Royal Garhwal Rifles
     for(const [x,z] of [[-24,-44],[26,-48]]){B.put('flak',x,H(x,z)-.02,z,Math.PI,1,{box:.4});B.sandbags(x,z+3.2,7);}B.sandbags(-6,-42,7);B.sandbags(10,-44,7);B.crates(0,-50,3);B.put('radio',2,H(2,-48),-48,0,1,{});
     vegFlush();},
   objectives:[
-    {type:'reach',text:'Move up the wadi',pos:[0,34],r:8,lines:[['CAPT. MEHRA (radio)','Rawat, the panzers hit the box at first light. Take your section up the wadi and find their guns.','i1_1'],['NAIK IQBAL','Oye, daant mein ret, rifle mein ret! Paaji, fauj kyun join ki thi?','i1_2'],['ARJUN','Teen waqt ki roti, aur maa ko har mahine chitthi. Chalte raho!','i1_3']]},
+    {type:'reach',text:'Move up the wadi',pos:[0,34],r:8,lines:[['CAPT. MEHRA (radio)','Rawat, panzer box pe chadh aaye hain! Wadi se upar jao, unki guns dhoondo!','i1_1'],['NAIK IQBAL','Oye, daant mein ret, rifle mein ret! Paaji, fauj kyun join ki thi?','i1_2'],['ARJUN','Teen waqt ki roti, aur maa ko har mahine chitthi. Chalte raho!','i1_3']]},
     {type:'clear',text:'Clear the forward outpost',checkpoint:true,spawn:[{g:'d1',type:'mg',wid:'mg42',at:[[0,9.4]]},{g:'d1',at:[[-14,11],[16,7],[-24,14],[24,10],[-6,-2],[8,-4],[-30,6]],trench:true}],lines:[['SUBEDAR GURDEV','Saamne chowki! Phail jao, pattharon ki aad lo!','i1_4']]},
-    {type:'plant',text:'Destroy the 88mm guns on the escarpment',targets:[[-19.2,-44.5],[30.8,-48.5]],fuse:4,checkpoint:true,spawn:[{g:'d2',at:[[-28,-46],[-18,-48],[30,-50],[20,-50],[0,-52],[-10,-56],[12,-58]]}],lines:[['CAPT. MEHRA (radio)','Those eighty-eights are killing every tank we send. Blow them, Havildar.','i1_5']]},
+    {type:'plant',text:'Destroy the 88mm guns on the escarpment',targets:[[-19.2,-44.5],[30.8,-48.5]],fuse:4,checkpoint:true,spawn:[{g:'d2',at:[[-28,-46],[-18,-48],[30,-50],[20,-50],[0,-52],[-10,-56],[12,-58]]}],lines:[['CAPT. MEHRA (radio)','Woh eighty-eights hamare har tank ko jala rahe hain. Uda do unhe, Havildar!','i1_5']]},
     {type:'defend',text:'Hold the ridge against the panzer attack',pos:[0,-46],checkpoint:true,waves:[{n:6,from:[[-50,-110],[0,-115],[50,-110]]},{n:7,from:[[-90,-70],[90,-75]],smg:true},{n:8,from:[[-40,-115],[40,-115],[0,-118]]}],lines:[['RFN. DIL BAHADUR','Panzer, Havildar-ji! Dhool mein se aa rahe hain!','i1_6'],['ARJUN','Badri Vishal Lal ki... Jai! Ek inch peeche nahi hatna hai!','i1_7']]}],
-  outro:[['CAPT. MEHRA (radio)','The line held. Shabash, Rawat.','i1_8'],['NAIK IQBAL','Suna hai agla Italy hai. Pahad, Arjun. Tere ghar jaise.','i1_9'],['ARJUN','Ghar jaisa kuch nahi hota. Par pahad... main samajhta hoon.','i1_10']]};
+  outro:[['CAPT. MEHRA (radio)','Line tiki rahi. Shabash, Rawat!','i1_8'],['NAIK IQBAL','Suna hai agla Italy hai. Pahad, Arjun. Tere ghar jaise.','i1_9'],['ARJUN','Ghar jaisa kuch nahi hota. Par pahad... main samajhta hoon.','i1_10']]};
 
 const H102=(x,z)=>{const up=ssf(90,-80,z)*30;const spine=Math.max(0,Math.abs(x)-14)*(.18+.25*ssf(70,-40,z));return up-spine+nz(x,z,.5)+Math.sin(x*.21+z*.17)*.45+4*Math.exp(-((x+20)**2+(z-8)**2)/200)+(z<-70?ssf(-70,-80,z)*1.5:0);};
 LEVELS[102]={front:'ind',units:'4th Indian Division · Gurkhas, Rajputs, Sikhs',ch:'II',title:'THE MONASTERY',op:'THE BATTLE OF MONTE CASSINO',place:'Snakeshead Ridge, Monte Cassino, Italy',date:'February 18, 1944 — 05:10',env:'cassino',grass:4000,artillery:true,procHouses:false,noOfficer:false,hero:'Havildar Arjun Rawat — 4th Indian Division',
@@ -2918,11 +2918,11 @@ LEVELS[102]={front:'ind',units:'4th Indian Division · Gurkhas, Rajputs, Sikhs',
     vegFlush();},
   objectives:[
     {type:'reach',text:'Climb Snakeshead Ridge',pos:[0,48],r:8,lines:[['SUBEDAR GURDEV','Dheere. Ek patthar khiska, toh poora pahad jaag jayega.','i2_1'],['RFN. DIL BAHADUR','Pahad toh mera ghar hai, Havildar-ji. Main aage jaunga.','i2_2'],['ARJUN','Ja, Dil Bahadur. Hum theek tere peeche hain.','i2_3']]},
-    {type:'clear',text:'Take Point 593',checkpoint:true,spawn:[{g:'p1',type:'mg',wid:'mg42',at:[[-20,3]]},{g:'p1',at:[[-22,6],[-16,10],[-28,12],[-12,2],[-24,-2],[-8,8]],trench:true}],lines:[['CAPT. MEHRA (radio)','Point five nine three is the key. Take it, and the monastery is open.','i2_4']]},
+    {type:'clear',text:'Take Point 593',checkpoint:true,spawn:[{g:'p1',type:'mg',wid:'mg42',at:[[-20,3]]},{g:'p1',at:[[-22,6],[-16,10],[-28,12],[-12,2],[-24,-2],[-8,8]],trench:true}],lines:[['CAPT. MEHRA (radio)','Point five nine three le lo, monastery ka raasta khul jayega!','i2_4']]},
     {type:'interact',text:'Cut the wire below the monastery',targets:[[-10,-30],[2,-31],[14,-29]],hold:2,label:'cut the wire',checkpoint:true,spawn:[{g:'p2',at:[[-6,-46],[10,-48],[-20,-50],[22,-52]]}],lines:[['ARJUN','Taar! Jaldi kaato, flare uthne se pehle!','i2_5']]},
     {type:'clear',text:'Clear the paratroopers from the ruins',spawn:[{g:'p3',at:[[-18,-52],[16,-56],[-30,-66],[28,-68],[0,-66],[-8,-74],[10,-76]],smg:true}],lines:[['NAIK IQBAL','Khandaron mein paratrooper! Yeh bhaagne waale nahi hain!','i2_6']]},
     {type:'defend',text:'Hold the slope below the walls',pos:[0,-62],checkpoint:true,waves:[{n:6,from:[[-36,-82],[36,-82],[0,-82]]},{n:7,from:[[-50,-78],[50,-80]],smg:true},{n:8,from:[[-30,-83],[30,-83],[0,-84]]}],lines:[['RFN. DIL BAHADUR','Aane do unhe! Ayo Gorkhali!','i2_7']]}],
-  outro:[['CAPT. MEHRA (radio)','Brigade is pulling us back. We held as long as any men could.','i2_8'],['NAIK IQBAL','Ek pahadi ke liye itna khoon, yaara...','i2_9'],['ARJUN','Toh hum har ek ko yaad rakhenge. Ab Burma, yaar.','i2_10']]};
+  outro:[['CAPT. MEHRA (radio)','Brigade peeche bula rahi hai. Jitna koi tik sakta tha, hum tike.','i2_8'],['NAIK IQBAL','Ek pahadi ke liye itna khoon, yaara...','i2_9'],['ARJUN','Toh hum har ek ko yaad rakhenge. Ab Burma, yaar.','i2_10']]};
 
 const H103=(x,z)=>{const r=Math.max(Math.abs(x)*.95,Math.abs(z));return nz(x,z,.25)+Math.max(0,r-52)*.32+Math.pow(Math.max(0,r-52)/60,2)*12+Math.sin(x*.07)*Math.sin(z*.06)*ssf(50,70,r)*3;};
 LEVELS[103]={front:'ind',units:'7th Indian Division · Punjab, Sikh, Gurkha battalions',ch:'III',title:'THE ADMIN BOX',op:'THE BATTLE OF THE ADMIN BOX',place:'Sinzweya, Arakan, Burma',date:'February 7, 1944 — 22:30',env:'jungleNight',grass:9000,artillery:false,procHouses:true,noOfficer:true,jungle:true,hero:'Havildar Arjun Rawat — 7th Indian Division',
@@ -2937,12 +2937,12 @@ LEVELS[103]={front:'ind',units:'7th Indian Division · Punjab, Sikh, Gurkha batt
     vegScatter('canopy',90,-118,-118,118,118,(x,z)=>R(x,z)<60);vegScatter('bamboo',60,-90,-90,90,90,(x,z)=>R(x,z)<52||R(x,z)>80);vegScatter('banana',90,-80,-80,80,80,(x,z)=>R(x,z)<48||R(x,z)>72);vegScatter('palm',16,-70,-70,70,70,(x,z)=>R(x,z)<50);vegScatter('fern',220,-100,-100,100,100,(x,z)=>R(x,z)<46);
     vegFlush();},
   objectives:[
-    {type:'talk',lines:[['CAPT. MEHRA (radio)','The box is surrounded. Every cook, clerk and mule driver has a rifle tonight.','i3_1',3.8],['NAIK IQBAL','Jungle hil raha hai, Arjun. Pedon ki line dekh.','i3_2',3]]},
+    {type:'talk',lines:[['CAPT. MEHRA (radio)','Box chaaron taraf se ghira hai. Aaj raat har cook, har clerk ke haath mein rifle hai!','i3_1',3.8],['NAIK IQBAL','Jungle hil raha hai, Arjun. Pedon ki line dekh.','i3_2',3]]},
     {type:'clear',text:'Clear the infiltrators from the hospital lines',spawn:[{g:'a1',at:[[30,18],[36,24],[26,28],[40,16],[33,30],[22,20]]}],lines:[['SUBEDAR GURDEV','Woh hospital mein ghus aaye! Zakhmiyon ko bahar nikalo!','i3_3']]},
-    {type:'pickup',text:'Recover the air-dropped ammunition',pos:[-26,-12],refill:true,label:'take the ammunition',checkpoint:true,lines:[['CAPT. MEHRA (radio)','The Dakotas dropped ammunition short of the dump. Bring it in.','i3_4']]},
+    {type:'pickup',text:'Recover the air-dropped ammunition',pos:[-26,-12],refill:true,label:'take the ammunition',checkpoint:true,lines:[['CAPT. MEHRA (radio)','Dakota ka gola-barood dump se pehle gir gaya. Utha ke lao!','i3_4']]},
     {type:'defend',text:'Hold the perimeter',pos:[0,0],checkpoint:true,waves:[{n:7,from:[[-70,-40],[-75,10],[-60,50]]},{n:8,from:[[70,-30],[72,20],[60,-60]],smg:true},{n:9,from:[[0,-75],[-40,-70],[40,-72]]}],lines:[['ARJUN','Stand to! Har jawan morche pe!','i3_5']]},
     {type:'defend',text:'Hold until the relief column breaks through',pos:[0,0],checkpoint:true,waves:[{n:9,from:[[0,75],[-40,70],[40,72]]},{n:10,from:[[-75,0],[75,0],[0,-75],[0,75]],smg:true}],lines:[['NAIK IQBAL','Oye, aur kitne hain yeh?','i3_6'],['SUBEDAR GURDEV','Humse zyada. Par ginti se jung nahi jeeti jaati, puttar!','i3_7']]}],
-  outro:[['CAPT. MEHRA (radio)','The relief column is through. The box held, Rawat. For the first time, they broke against us.','i3_8'],['NAIK IQBAL','Toh ab yeh jungle humara hai.','i3_9']]};
+  outro:[['CAPT. MEHRA (radio)','Relief column pahunch gaya! Box tika raha, Rawat. Pehli baar, woh humse toote hain!','i3_8'],['NAIK IQBAL','Toh ab yeh jungle humara hai.','i3_9']]};
 
 const H104=(x,z)=>{const up=ssf(55,-60,z)*26;return up-Math.max(0,Math.abs(x)-10)*.22*ssf(60,-40,z)-(z<-80?(-80-z)*.5:0)+nz(x,z,.35)+Math.sin(x*.13+z*.09)*.4;};
 LEVELS[104]={front:'ind',units:'1st/17th Dogra · 3rd Carabiniers (tanks)',ch:'IV',title:'SIEGE OF IMPHAL',op:'THE BATTLE OF IMPHAL',place:'Nunshigum Ridge, Imphal, India',date:'April 13, 1944 — 09:00',env:'jungle',grass:16000,artillery:false,procHouses:true,noOfficer:true,jungle:true,hero:'Havildar Arjun Rawat — 5th Indian Division',
@@ -2954,11 +2954,11 @@ LEVELS[104]={front:'ind',units:'1st/17th Dogra · 3rd Carabiniers (tanks)',ch:'I
     vegScatter('canopy',60,-118,-100,118,110,(x,z)=>Math.abs(x)<34&&z<70);vegScatter('bamboo',50,-110,-60,110,100,(x,z)=>Math.abs(x)<22);vegScatter('banana',70,-60,40,60,110,(x,z)=>Math.abs(x)<8);vegScatter('palm',10,-50,50,50,110,(x,z)=>Math.abs(x)<10);
     vegFlush();},
   objectives:[
-    {type:'reach',text:'Advance with the tanks to the foot of the ridge',pos:[-4,32],r:9,lines:[['CAPT. MEHRA (radio)','The Dogras and the tanks go up together. Stay close to them. The bunkers will be waiting.','i4_1'],['NAIK IQBAL','Yeh apni mitti hai, Arjun. Na Libya, na Italy. Apni!','i4_2']]},
+    {type:'reach',text:'Advance with the tanks to the foot of the ridge',pos:[-4,32],r:9,lines:[['CAPT. MEHRA (radio)','Dogra aur tank saath chadhenge. Tank ke saath raho, bunker intezaar kar rahe hain.','i4_1'],['NAIK IQBAL','Yeh apni mitti hai, Arjun. Na Libya, na Italy. Apni!','i4_2']]},
     {type:'clear',text:'Clear the lower bunkers',checkpoint:true,spawn:[{g:'n1',type:'mg',wid:'mg42',at:[[-14,-5.4],[12,-9.4]]},{g:'n1',at:[[-20,-14],[4,-16],[-30,-18],[18,-20],[-8,-24],[24,-6]],trench:true}],lines:[['SUBEDAR GURDEV','Bunker line! Dhalaan pe machine gun!','i4_3']]},
     {type:'plant',text:'Blow the bunkers on the crest',targets:[[-10,-58.6],[8,-62.6],[0,-70.6]],fuse:4,checkpoint:true,spawn:[{g:'n2',at:[[-16,-56],[14,-58],[-4,-64],[6,-70],[-12,-68],[12,-72]],trench:true}],lines:[['ARJUN','Grenade se chhat nahi tootegi. Bunker pe charge lagao!','i4_4']]},
     {type:'clear',text:'Take the summit',checkpoint:true,spawn:[{g:'n3',at:[[-20,-92],[0,-96],[20,-92],[-10,-100],[10,-100],[0,-88]],target:[0,-70],smg:true}],lines:[['ARJUN','Badri Vishal Lal ki Jai!','w_arjun',2.4],['ARJUN','Upar! Choti pe kabza karo!','i4_5'],['RFN. DIL BAHADUR','Ayo Gorkhali!','w_dil',2.2]]}],
-  outro:[['CAPT. MEHRA (radio)','Nunshigum is ours. The airfield is safe.','i4_6'],['RFN. DIL BAHADUR','Ab Kohima, Havildar-ji. Kehte hain sabse buri jagah hai.','i4_7'],['ARJUN','Toh hum sabse buri jagah jaayenge.','i4_8']]};
+  outro:[['CAPT. MEHRA (radio)','Nunshigum humara hai! Airfield bach gaya!','i4_6'],['RFN. DIL BAHADUR','Ab Kohima, Havildar-ji. Kehte hain sabse buri jagah hai.','i4_7'],['ARJUN','Toh hum sabse buri jagah jaayenge.','i4_8']]};
 
 const H105=(x,z)=>{let h=0;for(const e of[50,24,-2,-30,-58])h+=ssf(e+1.6,e-1.6,z)*2.6;return h+Math.max(0,Math.abs(x)-55)*.35+nz(x,z,.12);};
 LEVELS[105]={front:'ind',units:'Assam Regiment · Royal West Kents · 1st Punjab relief',ch:'V',title:'THE TENNIS COURT',op:'THE BATTLE OF KOHIMA',place:'The Deputy Commissioner\'s bungalow, Kohima',date:'April 18, 1944 — 18:40',env:'hillDusk',grass:9000,artillery:true,procHouses:false,noOfficer:true,jungle:true,final:true,hero:'Havildar Arjun Rawat — Indian Army',
@@ -3003,8 +3003,8 @@ const IND={role:'rifle'};const ROLE_GUN={rifle:['enfield','webley'],medic:['sten
 // ---- Indian Army flavour: section roster, voiced callouts, war cry, kukri ----
 const IND_VAR={'NAIK IQBAL':1,'SUBEDAR GURDEV':0,'RFN. DIL BAHADUR':2,'L/NAIK GILL':3};const IND_VARJ={'NAIK IQBAL':2,'SUBEDAR GURDEV':3,'RFN. DIL BAHADUR':1,'L/NAIK GILL':0};
 function indVariant(i){if(!isInd())return undefined;const n=SQ_NAMES[i%SQ_NAMES.length];const m=LV_TEAM[CUR]&&LV_TEAM[CUR].us==='indJ'?IND_VARJ:IND_VAR;return m[n];}
-const IND_VO={incoming:['RFN. DIL BAHADUR','ic_grenade','Grenade! Get down!'],tank:['RFN. DIL BAHADUR','ic_tank','Tank! Get to cover!'],nice:['NAIK IQBAL','ic_nice','Shabash! Got him!'],head:['NAIK IQBAL','ic_nice','Shabash! Got him!'],
-  reload:['NAIK IQBAL','ic_reload','Reloading, cover me!'],clear:['SUBEDAR GURDEV','ic_clear','Area clear. Shabash, jawano!'],mandown:['SUBEDAR GURDEV','ic_mandown','Man down! Keep firing!'],medic:['NAIK IQBAL','ic_medic','Arjun is hit! Cover him!']};
+const IND_VO={incoming:['RFN. DIL BAHADUR','ic_grenade','Grenade! Neeche!'],tank:['RFN. DIL BAHADUR','ic_tank','Tank! Aad lo!'],nice:['NAIK IQBAL','ic_nice','Shabash! Gira diya!'],head:['NAIK IQBAL','ic_nice','Shabash! Gira diya!'],
+  reload:['NAIK IQBAL','ic_reload','Reload kar raha hoon, cover karo!'],clear:['SUBEDAR GURDEV','ic_clear','Ilaaka saaf! Shabash, jawano!'],mandown:['SUBEDAR GURDEV','ic_mandown','Jawan gira! Firing jaari rakho!'],medic:['NAIK IQBAL','ic_medic','Arjun ko goli lagi! Cover karo!']};
 {const _co=callout;callout=function(key,cd,lines,fromKane,prob=1){if(isInd()&&!fromKane&&state==='play'){const k=CLN.get(lines);const v=IND_VO[k];if(v&&!((SQ.cd[key]||-99)>time)&&Math.random()<=prob){const a=allies.find(a=>a.alive&&a.name===v[0]&&a.pos.distanceTo(pl.pos)<80);if(a){SQ.cd[key]=time+cd;chat(v[0],v[2],v[1]);return true;}}}return _co(key,cd,lines,fromKane,prob);};}
 const WAR={t:-99};
 function warCry(){if(!isInd()||state!=='play')return;if(time-WAR.t<45){chat(HEROU(),'(jaikara '+Math.ceil(45-(time-WAR.t))+'s mein taiyaar)');return;}WAR.t=time;
@@ -3069,7 +3069,7 @@ const DWN={max:30};
 function downable(){return !MODE&&!BRL&&LV&&(isInd()||NET.on);}
 {const _die=die;die=function(){if(downable()&&state==='play'&&!DWN.force){if(pl.down){pl.bleed-=6;pl.hp=1;return;}goDown();return;}DWN.force=false;_die();};}
 function goDown(){pl.down=true;pl.hp=1;pl.bleed=DWN.max;pl.downN=(pl.downN||0)+1;pl.stance=2;pl.sprint=false;pl.adsOn=false;if(pl.cur!==1&&pl.wdef[1])switchW(1);rumble(500,1);SND.hurt();feed(`<b>${HEROU()}</b> is down`);
-  $('downUI').style.display='flex';if(!NET.on){const live=allies.filter(a=>a.alive&&!a.net).sort((x,y)=>x.pos.distanceTo(pl.pos)-y.pos.distanceTo(pl.pos));const a=live.find(a=>a.name==='SUBEDAR GURDEV'&&a.pos.distanceTo(pl.pos)<60)||live[0];if(a){a.medic=true;a.revT=0;a.target=null;const iq=live.find(x=>x.name==='NAIK IQBAL');if(iq)chat(iq.name,'Arjun is hit! Cover him!','ic_medic');else chat(a.name,CL.medic[(Math.random()*CL.medic.length)|0]);}}
+  $('downUI').style.display='flex';if(!NET.on){const live=allies.filter(a=>a.alive&&!a.net).sort((x,y)=>x.pos.distanceTo(pl.pos)-y.pos.distanceTo(pl.pos));const a=live.find(a=>a.name==='SUBEDAR GURDEV'&&a.pos.distanceTo(pl.pos)<60)||live[0];if(a){a.medic=true;a.revT=0;a.target=null;const iq=live.find(x=>x.name==='NAIK IQBAL');if(iq)chat(iq.name,'Arjun ko goli lagi! Cover karo!','ic_medic');else chat(a.name,CL.medic[(Math.random()*CL.medic.length)|0]);}}
   if(NET.on)NET.sendState&&NET.sendState(true);}
 function getUp(hp=45,by){if(!pl.down)return;pl.down=false;pl.hp=hp;pl.stance=1;pl.lastHurt=time;$('downUI').style.display='none';for(const a of allies)a.medic=false;xp(by?`REVIVED BY ${by}`:'REVIVED');SND.reload();}
 function bleedOut(){$('downUI').style.display='none';pl.down=false;pl.revBy=null;if(NET.on){pl.alive=false;pl.respawnT=time+12;$('respawnUI').style.display='flex';return;}DWN.force=true;pl.hp=0;die();$('deadq').textContent='Stay close to your squad — they can only reach you if they are near.';}
@@ -3080,7 +3080,7 @@ function updDown(dt){if(!LV||state!=='play'){return;}
   if(pl.bleed<=0)bleedOut();
   // AI medic (solo)
   if(!NET.on)for(const a of allies){if(!a.medic||!a.alive)continue;const d=a.pos.distanceTo(pl.pos);if(d>1.6){if(!a.target||a.target.distanceTo(pl.pos)>1.2)a.target=new V3(pl.pos.x+.8,0,pl.pos.z+.8);a.revT=0;pl.revBy=null;}
-    else{a.target=null;a.crouch=1;a.g.rotation.y=Math.atan2(pl.pos.x-a.pos.x,pl.pos.z-a.pos.z);a.revT=(a.revT||0)+dt;pl.revBy=a.name;if(a.revT>3.2){a.medic=false;pl.revBy=null;getUp(45,a.name);if(a.name==='SUBEDAR GURDEV')chat(a.name,'Uth, puttar! You are not finished yet.','ic_up');else chat(a.name,'Utho, Havildar! Abhi jung baaki hai.');}}}}
+    else{a.target=null;a.crouch=1;a.g.rotation.y=Math.atan2(pl.pos.x-a.pos.x,pl.pos.z-a.pos.z);a.revT=(a.revT||0)+dt;pl.revBy=a.name;if(a.revT>3.2){a.medic=false;pl.revBy=null;getUp(45,a.name);if(a.name==='SUBEDAR GURDEV')chat(a.name,'Uth, puttar! Abhi jung baaki hai!','ic_up');else chat(a.name,'Utho, Havildar! Abhi jung baaki hai.');}}}}
 // enemies ignore a downed player
 // ================= CO-OP NETWORK (peer-to-peer, host-authoritative) =================
 const NET={on:false,host:false,client:false,peer:null,conns:{},conn:null,code:null,id:null,av:{},lob:[],ch:101,fs:0,nid:1,aid:1,eBy:{},aBy:{},tick:null,ready:{},kn:'Squad',

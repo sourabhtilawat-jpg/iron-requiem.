@@ -43,3 +43,14 @@ H=[
 ('i5_7','ARJUN',"[emotional] Haan, yaar. Hum abhi bhi zinda hain."),
 ('i5_8','ARJUN',"[emotional] Jab ghar jao, unhe humare baare mein batana... ki tumhare kal ke liye, humne apna aaj de diya."),
 ]
+H+= [
+('ic_contact','IQBAL',"Dushman saamne!"),
+('ic_reload','IQBAL',"Reload kar raha hoon, cover karo!"),
+('ic_nice','IQBAL',"Shabash! Gira diya!"),
+('ic_medic','IQBAL',"Arjun ko goli lagi! Cover karo!"),
+('ic_grenade','DIL',"Grenade! Neeche!"),
+('ic_tank','DIL',"Tank! Aad lo!"),
+('ic_clear','GURDEV',"Ilaaka saaf! Shabash, jawano!"),
+('ic_mandown','GURDEV',"Jawan gira! Firing jaari rakho!"),
+('ic_up','GURDEV',"Uth, puttar! Abhi jung baaki hai!"),
+]
