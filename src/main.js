@@ -1863,7 +1863,7 @@ function updSquad(dt){if(state!=='play')return;
   // chatter
   if(pl.hp<35&&pl.alive&&time-SQ.lowT>25){SQ.lowT=time;callout('hurt',20,CL.hurt,true);reply('medic',CL.medic,1);}
   const busy=enemies.some(e=>e.alive&&e.aware&&e.pos.distanceTo(pl.pos)<80);if(busy)SQ.lastCombat=time;
-  SQ.banterT-=dt;if(SQ.banterT<=0){SQ.banterT=rnd(35,60);if(time-SQ.lastCombat>25)callout('banter',30,CL.banter,false,.8);}
+  SQ.banterT-=dt;if(SQ.banterT<=0){SQ.banterT=isInd()?rnd(22,40):rnd(35,60);if(time-SQ.lastCombat>(isInd()?14:25))callout('banter',30,CL.banter,false,isInd()?1:.8);}
   // enemy grenade warning
   for(const n of nades){if(n.enemy&&!n.warned&&n.m.position.distanceTo(pl.pos)<9){n.warned=true;callout('incoming',4,CL.incoming,false,.9);}}}
 
@@ -2986,9 +2986,9 @@ Object.assign(LV_TEAM,{101:{us:'ind',axis:'dak'},102:{us:'ind'},103:{us:'indJ',a
 Object.assign(TANKS,{101:[{oi:0,key:'sherman',ally:true,at:[14,90],ry:Math.PI,path:[[12,52],[8,24]]},{oi:3,key:'panzer',at:[-30,-100],ry:0,path:[[-24,-66]],speed:1.6},{oi:3,key:'panzer',at:[34,-104],ry:-.2,path:[[26,-68]],speed:1.5}],
   104:[{oi:0,key:'sherman',ally:true,at:[-6,96],ry:Math.PI,path:[[-6,52],[-5,22],[-4,-6],[-3,-40]],speed:1.4}]});
 const ARMS_OF={101:'ind',102:'ind',103:'indJ',104:'indJ',105:'indJ'};
-const VODUR={"i1_1":5.92,"i1_10":3.18,"i1_2":6.27,"i1_3":4.48,"i1_4":3.93,"i1_5":5.05,"i1_6":3.31,"i1_7":6.82,"i1_8":2.51,"i1_9":5.11,"i2_1":4.09,"i2_10":7.97,"i2_2":2.82,"i2_3":3.13,"i2_4":5.16,"i2_5":4.04,"i2_6":3.69,"i2_7":3.44,"i2_8":4.68,"i2_9":2.19,"i3_1":6.11,"i3_2":3.25,"i3_3":3.2,"i3_4":4.18,"i3_5":3.4,"i3_6":2.12,"i3_7":3.17,"i3_8":7.04,"i3_9":2.55,"i4_1":5.95,"i4_2":5.38,"i4_3":3.1,"i4_4":4.36,"i4_5":1.89,"i4_6":3.43,"i4_7":4.99,"i4_8":2.46,"i5_1":4.77,"i5_2":2.78,"i5_3":2.98,"i5_4":4.72,"i5_5":3.82,"i5_6":1.83,"i5_7":1.42,"i5_8":7.8,"ic_clear":2.57,"ic_contact":1.91,"ic_grenade":2.47,"ic_mandown":2.15,"ic_medic":1.59,"ic_nice":1.57,"ic_reload":1.67,"ic_tank":2.43,"ic_up":2.55,"w_arjun":2.44,"w_dil":2.22,"w_gurdev":2.44};
+const VODUR={"i1_1":4.7,"i1_10":3.91,"i1_2":4.4,"i1_3":3.27,"i1_4":3.87,"i1_5":4.34,"i1_6":3.18,"i1_7":5.44,"i1_8":2.42,"i1_9":4.96,"i2_1":4.34,"i2_10":3.16,"i2_2":3.44,"i2_3":3.29,"i2_4":3.31,"i2_5":3.08,"i2_6":3.28,"i2_7":2.5,"i2_8":4.49,"i2_9":2.82,"i3_1":4.74,"i3_2":2.48,"i3_3":3.44,"i3_4":3.63,"i3_5":2.7,"i3_6":1.89,"i3_7":4.11,"i3_8":5.21,"i3_9":1.6,"i4_1":4.67,"i4_2":3.96,"i4_3":2.46,"i4_4":4.63,"i4_5":1.55,"i4_6":2.58,"i4_7":3.91,"i4_8":2.01,"i5_1":4.77,"i5_2":2.48,"i5_3":3.04,"i5_4":4.03,"i5_5":3.82,"i5_6":2.3,"i5_7":2.16,"i5_8":6.01,"ic_clear":2.92,"ic_contact":1.04,"ic_grenade":1.94,"ic_mandown":2.55,"ic_medic":2.23,"ic_nice":2.08,"ic_reload":1.8,"ic_tank":1.5,"ic_up":3.54,"w_arjun":2.44,"w_dil":2.22,"w_gurdev":2.44};
 for(const n of IND_CH){const L=LEVELS[n];const fix=ls=>{for(const l of ls||[])if(VODUR[l[2]])l[3]=Math.max(l[3]||0,VODUR[l[2]]+.35);};for(const o of L.objectives)fix(o.lines);fix(L.outro);}
-const IND_NAMES=['NAIK IQBAL','SUBEDAR GURDEV','RFN. DIL BAHADUR','L/NAIK GILL','SEPOY BISHT','SEPOY PILLAI'],US_NAMES=SQ_NAMES.slice();
+const IND_NAMES=['NAIK IQBAL','SUBEDAR GURDEV','RFN. DIL BAHADUR','SEPOY MATHURA DAS','SEPOY BISHT','SEPOY PILLAI'],US_NAMES=SQ_NAMES.slice();
 const CL_IND={nice:['Shabash!','Gira diya!','Ek kam!','Kya nishana hai, Havildar!'],head:['Seedha helmet ke aar-paar!','Shabash, kya goli maari!','Saaf nishana!'],medic:['Arjun ko goli lagi! Cover karo!','Neeche raho, Havildar — hum hain na!'],
   banter:['Aankhen khuli rakho.','Yeh jung khatam ho, phir meri maa sabko khana khilayegi.','Hafte bhar se sookha nahi hoon, yaar.','Kisi ke paas bidi hai?','Aaj raat ghar chitthi likh dena, bhaiyon. Kya pata.','Abhi ek poori handi daal kha jaaun.','Ram Ram, Subedar sahab.','Sat Sri Akal, jawano. Hosh mein raho.'],
   follow:['Aapke saath, Havildar!','Theek peeche hoon!','Chalo, saath chalte hain!'],hold:['Yahin datey hain!','Morcha pakad liya!','Hum hilenge nahi, Havildar!'],attack:['Aage badho!','Chalo, dhaava!','Badhte raho!'],
@@ -3001,7 +3001,7 @@ function allyGun(){if(isInd()){const r=Math.random();return r<.6?'enfield':r<.85
 function enemyGun(){const L=LEVELS[CUR];if(L&&L.front==='ind'&&LV_TEAM[CUR]&&LV_TEAM[CUR].axis==='jpn')return Math.random()<.85?'kar98k':'mosin';const r=Math.random();return r<.55?'kar98k':r<.8?'mp40':r<.93?'stg44':'g43';}
 const IND={role:'rifle'};const ROLE_GUN={rifle:['enfield','webley'],medic:['sten','webley'],gunner:['bren','webley']};
 // ---- Indian Army flavour: section roster, voiced callouts, war cry, kukri ----
-const IND_VAR={'NAIK IQBAL':1,'SUBEDAR GURDEV':0,'RFN. DIL BAHADUR':2,'L/NAIK GILL':3};const IND_VARJ={'NAIK IQBAL':2,'SUBEDAR GURDEV':3,'RFN. DIL BAHADUR':1,'L/NAIK GILL':0};
+const IND_VAR={'NAIK IQBAL':1,'SUBEDAR GURDEV':0,'RFN. DIL BAHADUR':2,'SEPOY MATHURA DAS':3};const IND_VARJ={'NAIK IQBAL':2,'SUBEDAR GURDEV':3,'RFN. DIL BAHADUR':1,'SEPOY MATHURA DAS':0};
 function indVariant(i){if(!isInd())return undefined;const n=SQ_NAMES[i%SQ_NAMES.length];const m=LV_TEAM[CUR]&&LV_TEAM[CUR].us==='indJ'?IND_VARJ:IND_VAR;return m[n];}
 const IND_VO={incoming:['RFN. DIL BAHADUR','ic_grenade','Grenade! Neeche!'],tank:['RFN. DIL BAHADUR','ic_tank','Tank! Aad lo!'],nice:['NAIK IQBAL','ic_nice','Shabash! Gira diya!'],head:['NAIK IQBAL','ic_nice','Shabash! Gira diya!'],
   reload:['NAIK IQBAL','ic_reload','Reload kar raha hoon, cover karo!'],clear:['SUBEDAR GURDEV','ic_clear','Ilaaka saaf! Shabash, jawano!'],mandown:['SUBEDAR GURDEV','ic_mandown','Jawan gira! Firing jaari rakho!'],medic:['NAIK IQBAL','ic_medic','Arjun ko goli lagi! Cover karo!']};
@@ -3014,9 +3014,9 @@ function warCry(){if(!isInd()||state!=='play')return;if(time-WAR.t<45){chat(HERO
   for(const e of enemies){if(e.alive&&e.pos.distanceTo(pl.pos)<45){e.flinch=1;e.cool+=rnd(1,2.5);e.tac=rnd(0,1);}}pl.hp=Math.min(100,pl.hp+25);giveXP(50);}
 // Rifleman Dil Bahadur's kukri: enemies that get too close to him do not get up
 function updKukri(dt){if(!isInd()||state!=='play'||NET.client)return;const d=allies.find(a=>a.alive&&!a.net&&a.name==='RFN. DIL BAHADUR');if(!d)return;d.kT=(d.kT||0)-dt;if(d.kT>0)return;
-  for(const e of enemies){if(!e.alive||e.boss)continue;const dd=e.pos.distanceTo(d.pos);if(dd<2.6||(e.charge&&dd<6)){d.kT=2.5;d.g.rotation.y=Math.atan2(e.pos.x-d.pos.x,e.pos.z-d.pos.z);if(d.s.full)animOnce(d.s,'melee');setTimeout(()=>{if(e.alive){killEnemy(e,false,true,false,'br');squadEnemyDown(e);feed('<b>RFN. DIL BAHADUR</b> <span class="fw">🗡 KUKRI</span> ▸ '+(e.type==='mg'?'Machine Gunner':'Rifleman'));}},350);if(Math.random()<.4&&d.pos.distanceTo(pl.pos)<60)chat('RFN. DIL BAHADUR','Ayo Gorkhali!','w_dil');break;}}}
+  for(const e of enemies){if(!e.alive||e.boss)continue;const dd=e.pos.distanceTo(d.pos);if(dd<2.6||(e.charge&&dd<6)){d.kT=2.5;d.g.rotation.y=Math.atan2(e.pos.x-d.pos.x,e.pos.z-d.pos.z);if(d.s.full)animOnce(d.s,'melee');setTimeout(()=>{if(e.alive){killEnemy(e,false,true,false,'br');squadEnemyDown(e);feed('<b>RFN. DIL BAHADUR</b> <span class="fw">🗡 KUKRI</span> ▸ '+(e.type==='mg'?'Machine Gunner':'Rifleman'));}},350);if(Math.random()<.4&&d.pos.distanceTo(pl.pos)<60){if(Math.random()<.35&&!BANT.used.fm_7k){BANT.used.fm_7k=1;setTimeout(()=>chat('RFN. DIL BAHADUR','Kukri dekh ke toh aadha dushman waise hi bhaag jaata hai, Havildar-ji.','fm_7'),900);}else chat('RFN. DIL BAHADUR','Ayo Gorkhali!','w_dil');}break;}}}
 {const _u=upd13;upd13=function(dt){_u(dt);try{updKukri(dt);}catch(_){}const b=$('qWar');if(b)b.style.display=isInd()?'':'none';};}
-const ROSTER=[['HAVILDAR ARJUN RAWAT','Royal Garhwal Rifles','You · Garhwali, from Pauri'],['NAIK IQBAL KHAN','1st Punjab Regiment','Punjabi · your oldest friend'],['SUBEDAR GURDEV SINGH','The Sikh Regiment','Sikh · the section’s rock'],['RFN. DIL BAHADUR THAPA','2nd Gurkha Rifles','Gurkha · never without his kukri']];
+/*ROSTER*/const ROSTER=[['HAVILDAR ARJUN RAWAT','Royal Garhwal Rifles','You · Garhwali, from Pauri'],['NAIK IQBAL KHAN','1st Punjab Regiment','Punjabi · your oldest friend'],['SUBEDAR GURDEV SINGH','The Sikh Regiment','Sikh · the section’s rock'],['RFN. DIL BAHADUR THAPA','2nd Gurkha Rifles','Gurkha · never without his kukri'],['SEPOY MATHURA DAS','The Jat Regiment','The joker · misses home, never misses chai']];
 
 
 // ================= SIDE CHOICE, INDIAN LOBBY, HQ =================
@@ -3235,6 +3235,34 @@ function upd13(dt){try{updDown(dt);}catch(err){console.warn(err);}if(NET.on&&LV)
 {const _rp=resetPlayer;resetPlayer=function(pos,yaw){pl.down=false;pl.revBy=null;pl.respawnT=0;const d=$('downUI');if(d)d.style.display='none';const r=$('respawnUI');if(r)r.style.display='none';return _rp(pos,yaw);};}
 {const _tm=toMenu;toMenu=function(){if(NET.on&&LV)netLeave(true);for(const t of document.querySelectorAll('.ntag'))t.remove();pl.down=false;const d=$('downUI');if(d)d.style.display='none';const r=$('respawnUI');if(r)r.style.display='none';return _tm();};}
 {const _dt=destroyTank;destroyTank=function(T){const was=T&&T.alive;const r=_dt(T);if(NET.client&&was&&!T.netKill&&LV&&LV.tanks){NET.send({t:'tk',i:LV.tanks.indexOf(T)});}return r;};}
+
+
+// ---- Sepoy Mathura Das, banter and the Subedar's scolding ----
+const FUN=[['SEPOY MATHURA DAS','fm_1','Ghar se chitthi aayi hai. Biwi likhti hai, wapas aate waqt Italy se saree laana!',[101,102],'fm_6'],['SEPOY MATHURA DAS','fm_2','Havildar sahab, yeh jung khatam hote hote meri moonchh safed ho jayegi.'],
+  ['SEPOY MATHURA DAS','fm_3','Dushman ki goli se itna darr nahi lagta, jitna biwi ke belan se lagta hai!',0,'fm_6'],['NAIK IQBAL','fm_4','Oye Mathura, itna darta hai toh fauj mein aaya kyun?',0,'fm_5'],
+  ['RFN. DIL BAHADUR','fm_7','Kukri dekh ke toh aadha dushman waise hi bhaag jaata hai, Havildar-ji.'],['NAIK IQBAL','fm_9','Yeh jungle ke machchhar bhi Japani hain kya? Kaat kaat ke maar diya!',[103,104,105]],
+  ['SEPOY MATHURA DAS','fm_10','Subedar sahab, ek cup chai mil jaati na, toh main akela Kohima jeet leta!',[104,105]]];
+const FUNR={fm_5:['SEPOY MATHURA DAS','Khana free tha, paaji! Aur wardi mein photo achchi aati hai.'],fm_6:['SUBEDAR GURDEV','Mathura Das! Ek baar aur biwi ka naam liya, toh poore raaste ammunition tu hi uthayega!']};
+const SCOLD={head:['SUBEDAR GURDEV','sc_1','Oye Havildar! Sir neeche kar! Goli pe tera naam likha hai kya?'],alone:['SUBEDAR GURDEV','sc_2','Akela hero banega? Squad ke saath chal, puttar!'],ammo:['NAIK IQBAL','sc_3','Paaji, goliyaan muft ki nahi aati! Nishana lagao!'],
+  idle:['CAPT. MEHRA (radio)','sc_4','Rawat! Wahan khade khade chai pi rahe ho kya? Aage badho!'],revive:['SUBEDAR GURDEV','sc_5','Agli baar sir uthaya na, toh dushman se pehle main maarunga!'],streak:['SEPOY MATHURA DAS','fm_8','Havildar sahab, thoda dushman humare liye bhi chhod do!']};
+const BANT={used:{},cd:{},hurt:[],kills:[],farT:0,idleP:null,idleT:0,shots0:0,hits0:0,winT:0};
+function near(n){return n.endsWith('(radio)')?true:allies.find(a=>a.alive&&!a.net&&a.name===n&&a.pos.distanceTo(pl.pos)<85);}
+function vline(who,id,text){if(!near(who))return false;chat(who,text,id);return true;}
+function scold(k){if(!isInd()||state!=='play'||NET.client)return;if((BANT.cd[k]||-99)>time||(BANT.cd.any||-99)>time)return;const v=SCOLD[k];if(vline(v[0],v[1],v[2])){BANT.cd[k]=time+({head:70,alone:120,ammo:150,idle:200,revive:60,streak:90})[k];BANT.cd.any=time+8;}}
+function funnyBanter(){const opts=FUN.filter(f=>!BANT.used[f[1]]&&(!f[3]||f[3].includes(CUR))&&near(f[0]));if(!opts.length){BANT.used={};return false;}const f=opts[(Math.random()*opts.length)|0];BANT.used[f[1]]=1;vline(f[0],f[1],f[2]);
+  if(f[4]&&(f[4]!=='fm_6'||Math.random()<.6)){const r=FUNR[f[4]];setTimeout(()=>{if(state==='play')vline(r[0],f[4],r[1]);},((VODUR[f[1]]||3.5)+.6)*1000);}return true;}
+{const _co2=callout;callout=function(key,cd,lines,fromKane,prob=1){if(isInd()&&!fromKane&&CLN.get(lines)==='banter'&&state==='play'&&!NET.client){if((SQ.cd[key]||-99)>time||Math.random()>prob)return false;SQ.cd[key]=time+Math.max(cd,40);return funnyBanter();}return _co2(key,cd,lines,fromKane,prob);};}
+{const _h=hurt;hurt=function(dmg,src,raw){const h0=pl.hp;const r=_h(dmg,src,raw);if(isInd()&&pl.hp<h0){BANT.hurt.push([time,h0-pl.hp]);BANT.hurt=BANT.hurt.filter(x=>time-x[0]<4);const tot=BANT.hurt.reduce((a,x)=>a+x[1],0);if(tot>=40&&pl.stance===0&&!pl.down)setTimeout(()=>scold('head'),600);}return r;};}
+{const _gu=getUp;getUp=function(hp,by){const r=_gu(hp,by);if(isInd()&&Math.random()<.65)setTimeout(()=>scold('revive'),3200);return r;};}
+{const _ke2=killEnemy;killEnemy=function(e,head,melee,nade,by){const was=e.alive;const r=_ke2(e,head,melee,nade,by);if(was&&!e.alive&&isInd()&&!by){BANT.kills.push(time);BANT.kills=BANT.kills.filter(t=>time-t<7);if(BANT.kills.length>=3){BANT.kills=[];setTimeout(()=>scold('streak'),900);}}return r;};}
+function updBanter(dt){if(!isInd()||state!=='play'||!LV||NET.client||pl.down)return;
+  // straying far from the section
+  const live=allies.filter(a=>a.alive&&!a.net);if(live.length){const d=Math.min(...live.map(a=>a.pos.distanceTo(pl.pos)));BANT.farT=d>60?BANT.farT+dt:0;if(BANT.farT>8){BANT.farT=0;scold('alone');}}
+  // standing around while the objective waits
+  if(!BANT.idleP||BANT.idleP.distanceTo(pl.pos)>3){BANT.idleP=pl.pos.clone();BANT.idleT=0;}else BANT.idleT+=dt;const o=lvObj();if(BANT.idleT>40&&o&&(o.type==='reach'||o.type==='plant'||o.type==='interact'||o.type==='pickup')){BANT.idleT=0;scold('idle');}
+  // wasting ammunition
+  BANT.winT+=dt;if(BANT.winT>20){const sh=stats.shots-BANT.shots0,ht=stats.hits-BANT.hits0;if(sh>=25&&ht/sh<.12)scold('ammo');BANT.winT=0;BANT.shots0=stats.shots;BANT.hits0=stats.hits;}}
+{const _u2=upd13;upd13=function(dt){_u2(dt);try{updBanter(dt);}catch(_){}};}
 
 /* ==== B13 END */
 /* ================= LOOP ================= */
