@@ -2986,6 +2986,8 @@ Object.assign(LV_TEAM,{101:{us:'ind',axis:'dak'},102:{us:'ind'},103:{us:'indJ',a
 Object.assign(TANKS,{101:[{oi:0,key:'sherman',ally:true,at:[14,90],ry:Math.PI,path:[[12,52],[8,24]]},{oi:3,key:'panzer',at:[-30,-100],ry:0,path:[[-24,-66]],speed:1.6},{oi:3,key:'panzer',at:[34,-104],ry:-.2,path:[[26,-68]],speed:1.5}],
   104:[{oi:0,key:'sherman',ally:true,at:[-6,96],ry:Math.PI,path:[[-6,52],[-5,22],[-4,-6],[-3,-40]],speed:1.4}]});
 const ARMS_OF={101:'ind',102:'ind',103:'indJ',104:'indJ',105:'indJ'};
+const VODUR={"i1_1":5.92,"i1_10":3.18,"i1_2":6.27,"i1_3":4.48,"i1_4":3.93,"i1_5":5.05,"i1_6":3.31,"i1_7":6.82,"i1_8":2.51,"i1_9":5.11,"i2_1":4.09,"i2_10":7.97,"i2_2":2.82,"i2_3":3.13,"i2_4":5.16,"i2_5":4.04,"i2_6":3.69,"i2_7":3.44,"i2_8":4.68,"i2_9":2.19,"i3_1":6.11,"i3_2":3.25,"i3_3":3.2,"i3_4":4.18,"i3_5":3.4,"i3_6":2.12,"i3_7":3.17,"i3_8":7.04,"i3_9":2.55,"i4_1":5.95,"i4_2":5.38,"i4_3":3.1,"i4_4":4.36,"i4_5":1.89,"i4_6":3.43,"i4_7":4.99,"i4_8":2.46,"i5_1":4.77,"i5_2":2.78,"i5_3":2.98,"i5_4":4.72,"i5_5":3.82,"i5_6":1.83,"i5_7":1.42,"i5_8":7.8,"ic_clear":2.57,"ic_contact":1.91,"ic_grenade":2.47,"ic_mandown":2.15,"ic_medic":1.59,"ic_nice":1.57,"ic_reload":1.67,"ic_tank":2.43,"ic_up":2.55,"w_arjun":2.44,"w_dil":2.22,"w_gurdev":2.44};
+for(const n of IND_CH){const L=LEVELS[n];const fix=ls=>{for(const l of ls||[])if(VODUR[l[2]])l[3]=Math.max(l[3]||0,VODUR[l[2]]+.35);};for(const o of L.objectives)fix(o.lines);fix(L.outro);}
 const IND_NAMES=['NAIK IQBAL','SUBEDAR GURDEV','RFN. DIL BAHADUR','L/NAIK GILL','SEPOY BISHT','SEPOY PILLAI'],US_NAMES=SQ_NAMES.slice();
 const CL_IND={nice:['Shabash!','Got him!','One less!','Well shot, Havildar!'],head:['Right through the helmet!','Shabash — what a shot!','Clean shot!'],medic:['Arjun is hit! Cover him!','Stay down, Havildar — we have you!'],
   banter:['Keep your eyes open.','When this is over, my mother is cooking for all of you.','I have not been dry for a week.','Anyone have a bidi?','Write home tonight, brothers. You never know.','I could eat a whole pot of dal right now.','Ram ram, Subedar sahib.'],
@@ -3087,7 +3089,7 @@ window.__NET=NET;
 function peerOpts(){let o=null;try{o=JSON.parse(localStorage.getItem('ir_peer')||'null');}catch(_){}if(window.__peerOpts)o=window.__peerOpts;
   return Object.assign({debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}]}},o||{});}
 function myName(){return (IND.name||'').trim()||'Player';}
-function netCount(){return 1+Object.keys(NET.av).length;}
+function netCount(){return 1+Math.max(Object.keys(NET.av).length,Object.keys(NET.conns).length);}
 function netMsg(t){const m=$('hqNetMsg');if(m)m.textContent=t;}
 async function netPeerLib(){const m=await import('peerjs');return m.Peer||m.default;}
 async function netHost(){if(NET.on)return;netMsg('Creating room…');const Peer=await netPeerLib();const code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[(Math.random()*32)|0]).join('');
