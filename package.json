@@ -1,6 +1,6 @@
 {
   "name": "iron-requiem",
-  "version": "0.2.0",
+  "version": "1.4.0",
   "description": "Iron Requiem - a WWII first-person shooter",
   "main": "electron/main.cjs",
   "author": "Iron Requiem Team",
@@ -16,10 +16,10 @@
     "dist:win": "npm run build && electron-builder --win"
   },
   "dependencies": {
-    "@capacitor/android": "^6.1.2",
-    "@capacitor/app": "^6.0.3",
-    "@capacitor/core": "^6.1.2",
-    "@capacitor/haptics": "^6.0.3",
+    "@capacitor/android": "^8.3.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.3.0",
+    "@capacitor/haptics": "^8.0.0",
     "@fontsource/oswald": "^5.0.0",
     "@fontsource/special-elite": "^5.0.0",
     "peerjs": "^1.5.4",
@@ -27,7 +27,7 @@
     "three-mesh-bvh": "^0.7.8"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.1.2",
+    "@capacitor/cli": "^8.3.0",
     "@gltf-transform/cli": "^4.5.1",
     "electron": "^31.0.0",
     "electron-builder": "^24.13.3",

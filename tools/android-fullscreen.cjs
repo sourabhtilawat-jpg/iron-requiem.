@@ -36,3 +36,10 @@ m=m.replace('AppTheme.NoActionBarLaunch','AppTheme.NoActionBar');fs.writeFileSyn
 const st=path.join(root,'res','values','styles.xml');if(fs.existsSync(st)){let x=fs.readFileSync(st,'utf8');
   x=x.replace(/(<style name="AppTheme.NoActionBar"[^>]*>)/,'$1\n        <item name="android:windowFullscreen">true</item>\n        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n        <item name="android:windowBackground">@android:color/black</item>');fs.writeFileSync(st,x);}
 console.log('android fullscreen patch applied');
+// Version for Google Play: versionCode must go up with every upload, so use the CI run number.
+const bg=path.join(__dirname,'..','android','app','build.gradle');
+if(fs.existsSync(bg)){let g=fs.readFileSync(bg,'utf8');
+  const code=parseInt(process.env.VERSION_CODE||process.env.GITHUB_RUN_NUMBER||'1',10)+100;
+  const name=process.env.VERSION_NAME||require('../package.json').version;
+  g=g.replace(/versionCode\s+\d+/,'versionCode '+code).replace(/versionName\s+"[^"]*"/,'versionName "'+name+'"');
+  fs.writeFileSync(bg,g);console.log('version',code,name);}
