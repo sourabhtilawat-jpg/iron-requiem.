@@ -3372,9 +3372,19 @@ function gxLevelSetup(){gxClear();if(GX.flight){for(const P of GX.flight.planes)
   const e=ENV[ENV_CUR];GX.outdoor=!!e&&!e.inside;GX.art=rnd(3,7);GX.fly=rnd(7,15);if(!GX.outdoor)return;
   const lowQ=S.quality==='low',nC=lowQ?3:CUR===11?2:6;const c=camera.position;
   for(let i=0;i<nC;i++){const a=i/nC*6.283+rnd(-.35,.35),r=rnd(115,210);const fire=i%2===0;gxColumn(c.x+Math.cos(a)*r,c.z+Math.sin(a)*r,{H:rnd(60,90),W:rnd(18,26),n:lowQ?22:40,period:rnd(18,26),dark:fire?rnd(.8,.95):rnd(.45,.7),fire});}}
+// wind sway for trees and bushes (vertex shader only)
+const GX_WT={value:0};
+{const _w0=weatherize;weatherize=function(root,url){const r=_w0(root,url);const u=String(url);if(/nature\//.test(u)&&!/rock/.test(u))root.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.userData.gxSway)return;m.userData.gxSway=1;
+    const ob=m.onBeforeCompile;m.onBeforeCompile=function(sh,rr){if(ob)ob.call(this,sh,rr);sh.uniforms.uWT=GX_WT;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uWT;').replace('#include <begin_vertex>',`#include <begin_vertex>
+      {float h=max(0.,position.y);vec3 wq=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;
+      #ifdef USE_INSTANCING
+        wq+=instanceMatrix[3].xyz;
+      #endif
+      float sw=sin(uWT*1.1+wq.x*.13+wq.z*.09)+.45*sin(uWT*2.6+wq.z*.21+wq.x*.07);transformed.x+=sw*h*.016;transformed.z+=sw*h*.009;}`);};
+    const ck=m.customProgramCacheKey;m.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'|sway';};m.needsUpdate=true;});});return r;};}
 function gxUpdate(dt){if(state==='air'||state==='menu'&&!LV){GX_SM.visible=GX_AM.visible=false;return;}GX_SM.visible=GX_AM.visible=true;
   const key=(typeof CUR==='number'?CUR:0)+':'+(LV?LV.def&&LV.def.title:'-')+':'+ENV_CUR;if(key!==GX.key){GX.key=key;gxLevelSetup();}
-  const live=state==='play'||state==='cine';if(live)GX.t+=dt;
+  const live=state==='play'||state==='cine';if(live)GX.t+=dt;GX_WT.value=GX.t;
   for(const M of[GX_SM,GX_AM]){const u=M.material.uniforms;u.uTime.value=GX.t;if(M.userData.dirty){M.userData.A.forEach(a=>a.needsUpdate=true);M.userData.dirty=false;}
     if(scene.fog){u.uFogC.value.copy(scene.fog.color);u.uFogD.value=scene.fog.density;}u.uSun.value.copy(sun.color).multiplyScalar(Math.min(1.6,sun.intensity*.32));u.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity*.28);}
   if(!live)return;gxUpdDebris(dt);gxUpdFlight(dt);if(!GX.outdoor)return;
