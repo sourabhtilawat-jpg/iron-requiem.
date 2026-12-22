@@ -30,3 +30,8 @@ Include animations named `Idle` and `Run` (Walk is optional). The game loads the
 npm install
 npm run dev
 ```
+
+## Ads (Google AdMob, Android only)
+- Code: `src/ads.js`. Does nothing on web or Electron. On Android: a bottom banner on menu screens (hidden while playing) and an interstitial after a completed mission (at most one every 4 minutes, none in the first 2 minutes).
+- App ID `ca-app-pub-8777673532212285~2720829694` is written into `AndroidManifest.xml` by `tools/android-fullscreen.cjs` (override with the `ADMOB_APP_ID` env var). Banner unit is live; the interstitial unit is still Google's test ID until the real one is added in `src/ads.js`.
+- Before publishing with ads: Play Console "Contains ads" = yes, update the data safety form (advertising ID), keep the privacy policy in sync. A "Privacy options" button for EEA users is still to be added.

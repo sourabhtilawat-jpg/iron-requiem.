@@ -10,6 +10,7 @@ import {Water} from 'three/addons/objects/Water.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {initAds,adsMissionBreak} from './ads.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
@@ -33,7 +34,7 @@ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 /* ================= SETTINGS ================= */
 const DEF={quality:isTouch?'low':'high',fov:78,brightness:1,grade:true,grain:true,vignette:true,shake:true,fps:false,
  sens:1,adsSens:.65,touchSens:1,invertY:false,adsToggle:false,crouchToggle:true,aimAssist:true,
- master:.8,music:.5,sfx:.9,subs:true,difficulty:'regular',camMode:'first-person',slowmo:true,crosshair:true,hitmarkers:true,xpPopups:true,surround:'headphones',sky:isTouch?'painted':'physical',shadows:true,res:'auto',bass:true,vibrate:true,vibStrength:1,gyro:'off',gyroSens:1,gyroAdsSens:1,autoFire:false,fpsCap:'60',weather:true,autoQ:true};
+ master:.8,music:.5,sfx:.9,subs:true,difficulty:'regular',camMode:'first-person',slowmo:true,crosshair:true,hitmarkers:true,xpPopups:true,surround:'headphones',sky:'painted',shadows:true,res:'auto',bass:true,vibrate:true,vibStrength:1,gyro:'off',gyroSens:1,gyroAdsSens:1,autoFire:false,fpsCap:'60',weather:true,autoQ:true};
 let S=Object.assign({},DEF);
 try{const s=JSON.parse(localStorage.getItem('ir_settings')||'null');if(s)Object.assign(S,s);}catch(e){}
 function saveS(){try{localStorage.setItem('ir_settings',JSON.stringify(S))}catch(e){}}
@@ -800,7 +801,7 @@ function updMission(dt){if(CUR!==1){if(LV)updLevel(dt);return;}
       if(pl.alive){stats.score+=500;xp('+500 BUNKER DESTROYED');addEmitter(bp.clone().add(new V3(0,2,0)),'bsmoke',.2);addEmitter(bp.clone().add(new V3(0,1,0)),'fire',.06);
         setTimeout(()=>{if(state==='play')playCine(endCineShots(),missionComplete);},1800);}}}
 }
-function missionComplete(){PROGRESS.done[CUR]=1;saveProgress();chalEv('campaign',[1,2,3,4,5,6,7,8,9,10].filter(n=>PROGRESS.done[n]).length);{const b=1200+({recruit:0,regular:300,hardened:700,veteran:1200})[S.difficulty];giveXP(b);PROF.missions=(PROF.missions||0)+1;chalEv('mission');saveProf();setTimeout(()=>{const x=$('xpsum');if(x)x.innerHTML=xpSummary();},0);}renderMissions();const nx=LEVELS[CUR+1];$('nextTxt').innerHTML=nx?(nx.front==='ind'?`NEXT: Chapter ${nx.ch} — ${nx.title}`:`NEXT: Mission ${CUR+1} — ${nx.title}`):'Campaign complete';$('nextBtn').style.display=nx?'':'none';state='complete';document.body.classList.remove('play','cine');exitLock();
+function missionComplete(){PROGRESS.done[CUR]=1;saveProgress();adsMissionBreak();chalEv('campaign',[1,2,3,4,5,6,7,8,9,10].filter(n=>PROGRESS.done[n]).length);{const b=1200+({recruit:0,regular:300,hardened:700,veteran:1200})[S.difficulty];giveXP(b);PROF.missions=(PROF.missions||0)+1;chalEv('mission');saveProf();setTimeout(()=>{const x=$('xpsum');if(x)x.innerHTML=xpSummary();},0);}renderMissions();const nx=LEVELS[CUR+1];$('nextTxt').innerHTML=nx?(nx.front==='ind'?`NEXT: Chapter ${nx.ch} — ${nx.title}`:`NEXT: Mission ${CUR+1} — ${nx.title}`):'Campaign complete';$('nextBtn').style.display=nx?'':'none';state='complete';document.body.classList.remove('play','cine');exitLock();
   const t=Math.round((stats.endT||time)-stats.start);const acc=stats.shots?Math.round(stats.hits/stats.shots*100):0;const sc=stats.score+acc*10;
   $('stats').innerHTML=`<span>Time</span><span>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</span><span>Enemies killed</span><span>${stats.kills}</span><span>Headshots</span><span>${stats.heads}</span><span>Accuracy</span><span>${acc}%</span><span>Deaths</span><span>${pl.deaths}</span><span>Difficulty</span><span>${S.difficulty.toUpperCase()}</span><span><b>SCORE</b></span><span><b>${sc}</b></span>`;show('complete');}
 function restartCP(){if(MODE){MODE.over=true;MODE=null;hideAll();beginMode(modeSel.kind,modeSel.map);return;}$('dead').querySelector('h1').textContent='K.I.A.';if(CUR!==1){levelRestart();return;}hideAll();const cp=mission.cp;resetPlayer(cp.pos,cp.yaw);pl.alive=true;
@@ -3264,6 +3265,14 @@ function updBanter(dt){if(!isInd()||state!=='play'||!LV||NET.client||pl.down)ret
   BANT.winT+=dt;if(BANT.winT>20){const sh=stats.shots-BANT.shots0,ht=stats.hits-BANT.hits0;if(sh>=25&&ht/sh<.12)scold('ammo');BANT.winT=0;BANT.shots0=stats.shots;BANT.hits0=stats.hits;}}
 {const _u2=upd13;upd13=function(dt){_u2(dt);try{updBanter(dt);}catch(_){}};}
 
+/* clearer look: less milky haze, deeper skies, richer grade (window.__oldLook keeps the old look for comparison) */
+if(!window.__oldLook){
+  for(const q of Object.values(QUAL))q.fog*=.6;
+  const dk=(h,k)=>new THREE.Color(h).multiplyScalar(k).getHex();
+  for(const e of Object.values(ENV)){if(e.night||e.inside)continue;e.turb=Math.max(2.5,e.turb*.45);e.fog=dk(e.fog,.86);e.hemiI*=.92;}
+  for(const g of Object.values(GRADES)){g[0]=g[0]*1.06;g[1]=g[1]*1.05;}
+  Object.assign(SKYZ,{dawn:0x46668e,day:0x3a6fb4,desert:0x3d74b4,jungle:0x4a7294,cassino:0x46546e,hillDusk:0x2a2f46,dusk:0x2a3350});
+}
 /* ==== B13 END */
 /* ================= LOOP ================= */
 const gctx=$('grain').getContext('2d');const gimg=gctx.createImageData(320,180);let gT=0;
@@ -3272,6 +3281,7 @@ let wT=0;const WAVES=[];for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.Pl
 function updWater(dt){wT+=dt;for(const w of WAVES){const k=(wT*.09+w.ph)%1;w.m.position.z=52-k*11.5;w.m.material.opacity=Math.sin(k*Math.PI)*.38;w.m.scale.y=1+k*1.5;}if(!water.visible){foam.material.opacity=.25+Math.sin(wT*1.7)*.12;foam.position.z=40.6+Math.sin(wT*.8)*.5;return;}const p=water.geometry.attributes.position,b=water.userData.base;for(let i=0;i<p.count;i++){const x=b[i*3],z=b[i*3+2];p.array[i*3+1]=b[i*3+1]+Math.sin(x*.12+wT*1.3)*.18+Math.sin(z*.2-wT*1.7)*.22;}p.needsUpdate=true;if((wT*20|0)%3===0)water.geometry.computeVertexNormals();foam.material.opacity=.25+Math.sin(wT*1.7)*.12;foam.position.z=40.6+Math.sin(wT*.8)*.5;}
 let last=performance.now(),fpsA=0,fpsN=0,menuT=0;
 let slowT=0;
+initAds();
 function loop(now){requestAnimationFrame(loop);if(window.__noRender)return;if(capSkip(now))return;updListener();let dt=Math.min(.05,(now-last)/1000);if(state==='air'){last=now;updAir(dt);return;}updDRS(dt);updGrass(dt);updEye(dt);last=now;if(slowT>0&&state==='play'){slowT-=dt;dt*=.33;}if(BCAM.on&&state==='play')dt*=bcamScale();
   if(state!=='pause')time+=dt;
   fpsA+=dt;fpsN++;if(fpsA>.5){if(S.fps)$('fps').textContent=Math.round(fpsN/fpsA)+' FPS';fpsA=fpsN=0;}

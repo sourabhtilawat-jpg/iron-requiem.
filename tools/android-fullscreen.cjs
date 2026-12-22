@@ -35,6 +35,11 @@ if(!m.includes('screenOrientation'))m=m.replace('<activity','<activity android:s
 m=m.replace('AppTheme.NoActionBarLaunch','AppTheme.NoActionBar');fs.writeFileSync(mf,m);
 const st=path.join(root,'res','values','styles.xml');if(fs.existsSync(st)){let x=fs.readFileSync(st,'utf8');
   x=x.replace(/(<style name="AppTheme.NoActionBar"[^>]*>)/,'$1\n        <item name="android:windowFullscreen">true</item>\n        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n        <item name="android:windowBackground">@android:color/black</item>');fs.writeFileSync(st,x);}
+// AdMob app ID (required by the Google Mobile Ads SDK). Override with ADMOB_APP_ID in CI if needed.
+{const appId=process.env.ADMOB_APP_ID||'ca-app-pub-8777673532212285~2720829694';
+  if(!m.includes('com.google.android.gms.ads.APPLICATION_ID')){
+    m=fs.readFileSync(mf,'utf8').replace('</application>','    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="'+appId+'"/>\n    </application>');
+    fs.writeFileSync(mf,m);}}
 console.log('android fullscreen patch applied');
 // Version for Google Play: versionCode must go up with every upload, so use the CI run number.
 const bg=path.join(__dirname,'..','android','app','build.gradle');
