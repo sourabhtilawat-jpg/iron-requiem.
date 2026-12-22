@@ -44,9 +44,9 @@ export function makeGroundMaterial(detail,{snow=false,anisotropy=8,roughness=.94
       .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvGWPos=(modelMatrix*vec4(transformed,1.0)).xyz;vGWN=normalize(mat3(modelMatrix)*objectNormal);');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uDetail;uniform float uSnow;uniform float uBump;varying vec3 vGWPos;varying vec3 vGWN;')
       .replace('#include <color_fragment>',`#include <color_fragment>
-  float gDet=.5;float gRock=0.;
+  float gDet=.5;float gRock=0.;float gMud=0.;
   {vec3 gc=diffuseColor.rgb;vec2 wuv=vGWPos.xz;
-   vec4 d1=texture2D(uDetail,wuv*.30);vec4 d2=texture2D(uDetail,wuv*.067+vec2(.37,.11));vec4 dd=mix(d1,d2,.42);
+   vec4 d1=texture2D(uDetail,wuv*.30);vec4 d2=texture2D(uDetail,wuv*.067+vec2(.37,.11));vec4 d3=texture2D(uDetail,wuv*.13+vec2(.61,.29));vec4 dd=mix(mix(d1,d3,.35),d2,.38);
    float lum=dot(gc,vec3(.299,.587,.114));float slope=1.-clamp(vGWN.y,0.,1.);
    gRock=smoothstep(.30,.55,slope);
    float wG=clamp((gc.g-max(gc.r,gc.b)*.92)*30.,0.,1.);
@@ -56,12 +56,13 @@ export function makeGroundMaterial(detail,{snow=false,anisotropy=8,roughness=.94
    vec4 w=vec4(wG,wD,max(wSa,wSn),0.)*(1.-gRock);w.a=gRock;
    float det=dot(dd,w)/max(.001,dot(w,vec4(1.)));det=mix(det,.5+(det-.5)*.35,wSn);gDet=det;
    float macro=texture2D(uDetail,wuv*.009+vec2(.5)).g;
-   vec3 c=gc*(.52+det*.96)*(.82+macro*.36);
+   vec3 c=gc*(.6+det*.8)*(.82+macro*.36);
    c=mix(c,vec3(lum)*(.55+det*.9)*vec3(1.,.97,.92),gRock*.55);
    c*=mix(vec3(1.),vec3(1.10,1.05,.80),wG*smoothstep(.45,.75,macro));
    c*=mix(1.,.82,wSn);
+   gMud=smoothstep(.6,.76,texture2D(uDetail,wuv*.021+vec2(.2,.7)).b)*(1.-uSnow)*(1.-gRock)*(1.-wSa*.6);c=mix(c,c*vec3(.6,.56,.5),gMud*.75);
    diffuseColor.rgb=c;}`)
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*(.9+gDet*.2)-gRock*.08,.35,1.);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*(.9+gDet*.2)-gRock*.08-gMud*.3,.3,1.);')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   {float bs=(.55+gRock*1.6-uSnow*.25)*uBump*1.6;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 n0=normal;vec3 r1=cross(sy,n0),r2=cross(n0,sx);float fd=dot(sx,r1);
    float bx=dFdx(gDet)*bs,by=dFdy(gDet)*bs;vec3 gr=sign(fd)*(bx*r1+by*r2);normal=normalize(abs(fd)*n0-gr);}`);
