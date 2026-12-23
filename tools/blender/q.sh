@@ -1,0 +1,2 @@
+python3 arms.py arms.glb arms_b.glb 1024 > arms.log 2>&1; python3 arms.py arms.glb armsw_b.glb 1024 winter > armsw.log 2>&1
+i=1;for c in "sol sol_b" "ax ax_b" "c_mga mga_b" "c_mgb mgb_b" "c_german_winter gw_b" "c_us_winter uw_b" "c_us_ranger ur_b" "c_german_officer go_b nocloth" "c_kessler ke_b nohead,nocloth" "c_nightjar nj_b nohead,nocloth"; do set -- $c; i=$((i+2)); python3 -u char.py $1.glb $2.glb $i $3 > $2.log 2>&1; echo $2 $(grep -c baked $2.log) $(grep -E "^DONE|^[A-Za-z]*Error" $2.log); done

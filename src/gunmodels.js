@@ -97,7 +97,7 @@ function boltHandle(K, M, z, by, bent = true) { K.cyl(.0045, .055, .03, by - (be
 // ---------- recipes ----------
 const R = {};
 R.garand = (K, M) => { const by = .045; woodStock(K, M, { z0: -.36, zs: .5, by });
-  K.box(-.09, .16, by - .02, by + .022, .032, M.park, .006); K.box(-.02, .1, by + .004, by + .024, .018, M.brass, .004); // receiver + clip glint
+  K.box(-.09, .16, by - .02, by + .022, .032, M.park, .006); K.box(-.02, .1, by + .004, by + .0245, .016, M.park, .003); // receiver + clip glint
   K.prof([[.17, by + .006], [.44, by + .01], [.48, by - .004], [.17, by - .008]], .036, M.wood, .006); // top handguard
   K.tube(.0095, .16, .74, by, M.park); K.lathe([[0, .73], [.011, .73], [.0115, .755], [.006, .757], [0, .757]], by, M.park);
   K.box(.5, .58, by - .025, by + .006, .03, M.park, .005); K.band(.3, by - .012, .026, .012, M.park);

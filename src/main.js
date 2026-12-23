@@ -40,7 +40,7 @@ let S=Object.assign({},DEF);
 try{const s=JSON.parse(localStorage.getItem('ir_settings')||'null');if(s)Object.assign(S,s);}catch(e){}
 function saveS(){try{localStorage.setItem('ir_settings',JSON.stringify(S))}catch(e){}}
 const DIFF={recruit:{acc:.5,dmg:.55,hp:.8},regular:{acc:1,dmg:1,hp:1},hardened:{acc:1.4,dmg:1.4,hp:1.15},veteran:{acc:2,dmg:2.2,hp:1.3}};
-const QUAL={low:{pr:.6,sh:0,parts:120,fog:.0105,ocean:0,post:0,bloom:0,grass:1800},medium:{pr:.85,sh:1536,parts:300,fog:.009,ocean:1,post:1,bloom:1,grass:6000},high:{pr:1,sh:2048,parts:450,fog:.008,ocean:1,post:1,bloom:1,grass:12000},ultra:{pr:Math.min(devicePixelRatio||1,2),sh:4096,parts:700,fog:.0072,ocean:1,post:1,bloom:1,grass:25000}};
+const QUAL={low:{pr:.6,sh:0,parts:120,fog:.0105,ocean:0,post:0,bloom:0,grass:1224},medium:{pr:.85,sh:1536,parts:300,fog:.009,ocean:1,post:1,bloom:1,grass:4080},high:{pr:1,sh:2048,parts:450,fog:.008,ocean:1,post:1,bloom:1,grass:8160},ultra:{pr:Math.min(devicePixelRatio||1,2),sh:4096,parts:700,fog:.0072,ocean:1,post:1,bloom:1,grass:17000}};
 
 /* ================= AUDIO ================= */
 const A={ctx:null};let musicDuck=1;
@@ -287,7 +287,9 @@ function buildWater2(){if(water2)return;const tex=new THREE.TextureLoader().load
 let grass=null;
 // ---- grass: tufts of tapered blades in a patch that follows the camera; root-to-tip shading, wind sway, distance fade ----
 const GRASS={c:new V3(1e9,0,1e9),R:30,n:0,t:{value:0}};
-function tuftGeo(){const blades=7,segs=3,pos=[],hg=[],nor=[],idx=[];let v=0;
+function tuftGeo(){if(!window.__oldTrees){const P=[],N=[],U=[],Hh=[];for(let i=0;i<3;i++){const a=i/3*Math.PI+.3,c=Math.cos(a)*.56,z=Math.sin(a)*.56,o=(i-1)*.07;for(const [s,v] of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){P.push(c*s-z*o,v*.44,z*s+c*o);N.push(0,1,0);U.push(s<0?.01:.99,v*.985+.005);Hh.push(v);}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('hgt',new THREE.Float32BufferAttribute(Hh,1));return g;}
+  const blades=7,segs=3,pos=[],hg=[],nor=[],idx=[];let v=0;
   for(let b=0;b<blades;b++){const a=b/blades*Math.PI*2+Math.random()*.6,lean=rnd(.1,.28),h=rnd(.26,.48),w=rnd(.018,.03),ox=Math.cos(a)*.06,oz=Math.sin(a)*.06,cx=Math.cos(a),cz=Math.sin(a),px=-cz,pz=cx;
     for(let k=0;k<=segs;k++){const t=k/segs,ww=w*(1-t*.85),y=h*t,off=lean*t*t;for(const sd of[-1,1]){pos.push(ox+cx*off+px*ww*sd,y,oz+cz*off+pz*ww*sd);hg.push(t);nor.push(cx*.35,1,cz*.35);}}
     for(let k=0;k<segs;k++){const a0=v+k*2;idx.push(a0,a0+1,a0+2,a0+1,a0+3,a0+2);}v+=(segs+1)*2;}
@@ -296,7 +298,7 @@ function grassOK(x,z){if(LV){if(LV.def.snow)return false;if(LV.noGrass&&LV.noGra
     const y=H(x,z);if(LV.water&&y<LV.water.position.y+.15)return false;const hx=LV.def.col(x,z,y);const r=hx>>16&255,g=hx>>8&255,b=hx&255;return g>r*1.02&&g>b*1.15;}
   return H(x,z)>=2.6||(z<-16&&z>-90&&Math.random()<.2);}
 function buildGrass(n){if(grass){scene.remove(grass);grass.geometry.dispose();grass=null;}if(!n)return;
-  const m=new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:.92});
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:.92});if(!window.__oldTrees){m.map=new THREE.TextureLoader().load(BASE+'textures/fol_grass.webp');m.map.colorSpace=THREE.SRGBColorSpace;m.map.anisotropy=4;m.alphaTest=.38;m.color.setRGB(1.12,1.16,1.12);}
   m.onBeforeCompile=sh=>{sh.uniforms.uT=GRASS.t;sh.uniforms.uR={value:GRASS.R};
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float hgt;varying float vH;uniform float uT;uniform float uR;')
      .replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -304,7 +306,7 @@ function buildGrass(n){if(grass){scene.remove(grass);grass.geometry.dispose();gr
   float fd=1.-smoothstep(uR*.72,uR,distance(ip.xz,cameraPosition.xz));transformed*=fd;
   float ph=uT*1.6+ip.x*.31+ip.z*.23;float sw=(sin(ph)*.6+sin(ph*2.3+1.7)*.25)*hgt*hgt;transformed.x+=sw*.09;transformed.z+=sw*.05;`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vH;')
-     .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=mix(.25,1.0,vH);');};
+     .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=mix(.25,1.0,vH);').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <alphatest_fragment>',m.map?'diffuseColor.a*=1.+min(.8,max(0.,length(fwidth(vMapUv*512.))-1.)*.15);\n#include <alphatest_fragment>':'#include <alphatest_fragment>');};
   grass=new THREE.InstancedMesh(tuftGeo(),m,n);grass.instanceMatrix.setUsage(THREE.DynamicDrawUsage);grass.frustumCulled=false;grass.receiveShadow=true;
   GRASS.R=({medium:26,high:38,ultra:52})[S.quality]||28;GRASS.n=n;GRASS.c.set(1e9,0,1e9);scene.add(grass);placeGrass();}
 const _gd=new THREE.Object3D(),_gc=new THREE.Color();
@@ -367,13 +369,13 @@ const GEO={helmAx:new THREE.CylinderGeometry(.15,.21,.16,12),helmUS:new THREE.Sp
 const CHAR={};const HITMAT=new THREE.MeshBasicMaterial({visible:false});
 async function loadCharacters(onProg){const L=mkLoader();
   const list=[['us','models/us_soldier.glb'],['axis','models/axis_soldier.glb'],['axis','models/mg_gunner_a.glb'],['axis','models/mg_gunner_b.glb']];let n=0;
-  await Promise.all(list.map(async([k,f])=>{try{const g=await L.loadAsync(BASE+f);const b=new THREE.Box3().setFromObject(g.scene);const h=b.max.y-b.min.y;const sc=1.78/(h||1.78);
-      g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material)o.material.envMapIntensity=.4;}});
+  await Promise.all(list.map(async([k,f])=>{try{const g=await L.loadAsync(BASE+f);await capTex(g.scene,texCap(1024,640,384));const b=new THREE.Box3().setFromObject(g.scene);const h=b.max.y-b.min.y;const sc=1.78/(h||1.78);
+      g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material)o.material.envMapIntensity=1.25;}});
       (CHAR[k]=CHAR[k]||[]).push({scene:g.scene,anims:g.animations,scale:sc,minY:b.min.y,file:f});}catch(e){if(!/404|Not Found|fetch/i.test(String(e)))console.warn('model',f,e);}
     onProg&&onProg(++n/list.length);}));
   for(const k in CHAR)CHAR[k].sort((a,b)=>a.file<b.file?-1:1);}
 // ---- prop models (GLB) ----
-async function loadProps(){const L=mkLoader();await Promise.all([(async()=>{try{const g=await L.loadAsync(BASE+'models/landing_craft.glb');g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.envMapIntensity=.5;}});upgradeBoats(g.scene);}catch(e){console.warn('landing craft model missing',e);}})(),(async()=>{try{const g=await L.loadAsync(BASE+'models/sherman_destroyed.glb');g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.envMapIntensity=.3;}});PROPS.sherman=g.scene;upgradeTank(g.scene);}catch(e){}})(),
+async function loadProps(){const L=mkLoader();await Promise.all([(async()=>{try{const g=await L.loadAsync(BASE+'models/landing_craft.glb');g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.envMapIntensity=1;}});upgradeBoats(g.scene);}catch(e){console.warn('landing craft model missing',e);}})(),(async()=>{try{const g=await L.loadAsync(BASE+'models/sherman_destroyed.glb');g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.envMapIntensity=.9;}});PROPS.sherman=g.scene;upgradeTank(g.scene);}catch(e){}})(),
   ...[...new Set(['garand','thompson','kar98k','mp40','stg44','g43','mg42',LOADOUT.primary,LOADOUT.secondary])].map(id=>loadWeapon(id)),
   (async()=>{try{const g=await L.loadAsync(BASE+'models/fp_arms_us.glb');setupArms(g.scene);}catch(e){console.warn('arms',e);}})(),
   (async()=>{try{const g=await L.loadAsync(BASE+'models/czech_hedgehog.glb');shadowAll(g.scene);PROPS.hedgehog=g.scene;for(const h of HEDGES){h.children.forEach(c=>c.visible=false);const m=g.scene.clone(true);m.position.y=-.75;h.add(m);}}catch(e){}})(),
@@ -385,8 +387,14 @@ async function loadProps(){const L=mkLoader();await Promise.all([(async()=>{try{
      const n=QUAL[S.quality].grass?spots.length:4;for(let i=0;i<n;i++){const [x,z,ry]=spots[i];const m=g.scene.clone(true);m.position.set(x,H(x,z),z);m.rotation.y=ry;scene.add(m);}}catch(e){}})()
   ]);}
 const WMODELS={},WLOAD={};
-function loadWeapon(id){if(WLOAD[id])return WLOAD[id];if(hasGunModel(id)&&!window.__oldGuns){try{WMODELS[id]=buildGunModel(id);return WLOAD[id]=Promise.resolve();}catch(e){console.warn('gun model',id,e);}}return WLOAD[id]=mkLoader().loadAsync(BASE+'models/weapons/'+id+'.glb').then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o.material)o.material.envMapIntensity=.7;}});WMODELS[id]=g.scene;}).catch(()=>{});}
-function shadowAll(o){o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true;if(c.material)c.material.envMapIntensity=.45;}});}
+// Blender-baked assets ship at desktop size; shrink their textures on phones to keep GPU memory in check
+async function capTex(root,max){const done=new Map(),jobs=[];root.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])for(const k of['map','normalMap','roughnessMap','metalnessMap','aoMap']){const t=m[k];if(!t||!t.image||!(t.image.width>max)||done.has(t.source))continue;const img=t.image;done.set(t.source,1);const h=Math.round(img.height*max/img.width);
+  jobs.push(createImageBitmap(img,{resizeWidth:max,resizeHeight:h,resizeQuality:'high',premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(b=>{t.source.data=b;t.source.needsUpdate=true;t.needsUpdate=true;if(img.close)img.close();}).catch(()=>{}));}});await Promise.all(jobs);}
+const texCap=(hi,ph,lo)=>S.quality==='low'?lo:isTouch?ph:hi;
+function tempGun(id){try{return hasGunModel(id)?buildGunModel(id):null;}catch(e){return null;}}
+function codedGun(id){try{if(hasGunModel(id))WMODELS[id]=buildGunModel(id);}catch(e){console.warn('gun model',id,e);}}
+function loadWeapon(id){if(WLOAD[id])return WLOAD[id];return WLOAD[id]=mkLoader().loadAsync(BASE+'models/weapons/'+id+'.glb').then(async g=>{await capTex(g.scene,texCap(1536,1024,512));g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o.material)o.material.envMapIntensity=1;}});WMODELS[id]=g.scene;}).catch(()=>codedGun(id));}
+function shadowAll(o){o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true;if(c.material)c.material.envMapIntensity=1;}});}
 const PROPS={};
 // normalise a gun model: muzzle toward -z, centred, length in metres kept
 function orientGun(src){const wrap=new THREE.Group();const m=src;wrap.add(m);const bb=new THREE.Box3().setFromObject(m);const c=bb.getCenter(new V3());m.position.sub(c);
@@ -540,7 +548,7 @@ function saveLO(){try{localStorage.setItem('ir_loadout',JSON.stringify(LOADOUT))
 let ARMS=null;
 function setupArms(src){const wrap=new THREE.Group();wrap.add(src);wrap.scale.set(1.12,1.12,-1.12);wrap.position.set(0,.02,-.12);
   src.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.fog=false;o.castShadow=false;o.receiveShadow=false;o.renderOrder=10;o.frustumCulled=false;
-    if(/skin/i.test(o.material.name||'')){o.material.color.setRGB(.84,.72,.62);o.material.roughness=.62;}else if(/sleeve|wool/i.test(o.material.name||'')){o.material.roughness=1;}}});
+    if(/skin/i.test(o.material.name||'')){o.material.envMapIntensity=.7;}else if(/sleeve|wool/i.test(o.material.name||'')){o.material.roughness=1;}}});
   const B={};for(const n of ['RightUpperArm','RightForeArm','RightHand','RightMiddle1','LeftUpperArm','LeftForeArm','LeftHand','LeftMiddle1'])B[n]=src.getObjectByName(n);
   if(!B.RightHand||!B.LeftHand)return;const rest=[];src.traverse(o=>{if(o.isBone)rest.push([o,o.quaternion.clone()]);});
   vmCam.add(wrap);wrap.visible=false;ARMS={wrap,B,rest,root:src};
@@ -586,7 +594,7 @@ function vmFromModel(w,src){const g=new THREE.Group();const m=src.clone(true);m.
   if(w.scoped&&sr&&sf){const len=w.att.optic==='scope4'?.3:.2;const c=new THREE.Mesh(new THREE.CylinderGeometry(.019,.019,len,12),VMMATS.blued);c.rotation.x=Math.PI/2;c.renderOrder=10;add(c,0,Math.max(sr.y,sf.y)+.035,(sr.z+sf.z)/2+.08);}
   const mz=new THREE.Object3D();mz.position.copy(muzP);g.add(mz);g.userData.muz=mz;
   const sy=sr&&sf?(sr.y+(w.scoped?.035:0)*0+(sf.y-sr.y)*.5):.05;w.aim=[sr&&sf&&!w.scoped?-(sr.x+sf.x)/2:0,-(w.scoped?(sr&&sf?Math.max(sr.y,sf.y):(sr||sf)?(sr||sf).y:.05)+.035:sy),pistol?-.32:-.3];return g;}
-function equip(slot,wid,att,full=true){const w=effStats(wid,att);pl.wdef[slot]=w;if(pl.vm[slot])VM.remove(pl.vm[slot]);const g=WMODELS[wid]?vmFromModel(w,WMODELS[wid]):buildGunVM(w,VMMATS);
+function equip(slot,wid,att,full=true){const w=effStats(wid,att);pl.wdef[slot]=w;if(pl.vm[slot])VM.remove(pl.vm[slot]);const tmpG=WMODELS[wid]||tempGun(wid);const g=tmpG?vmFromModel(w,tmpG):buildGunVM(w,VMMATS);
   if(!WMODELS[wid])loadWeapon(wid).then(()=>{if(WMODELS[wid]&&pl.wdef[slot]&&pl.wdef[slot].id===wid){const ws=pl.ws[slot];equip(slot,wid,att,true);pl.ws[slot]=ws;}});
   if(wid==='mg42'&&PROPS.mg42&&!WMODELS[wid]){g.children.forEach(c=>{if(c.isMesh&&c.material!==VMMATS.skin&&c.material!==VMMATS.sleeve)c.visible=false;});const mm=PROPS.mg42.clone(true);mm.scale.setScalar(.72);mm.position.set(0,-.005,-.56);mm.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.fog=false;o.castShadow=false;o.renderOrder=10;}});g.add(mm);g.userData.muz.position.set(0,.02,-.56-(PROPS.mg42.userData.len||1.2)*.36);}gunExtras(g,w);g.visible=slot===pl.cur;VM.add(g);pl.vm[slot]=g;pl.ws[slot]={mag:w.mag,res:full?w.res:w.mag*3};}
 const mflash=new THREE.Sprite(softSprite(new THREE.SpriteMaterial({map:PT.flash,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}),{noise:.2,hard:.2}));mflash.visible=false;mflash.scale.setScalar(.35);
@@ -1308,8 +1316,8 @@ function updDressing(dt){if(!LV)return;if(LV.lods&&LV.lods.length){LV.lodT=(LV.l
 // ================= REAL MODELS: per-mission assets, builder skins, LOD scatter =================
 const CHAR_FILES={axisW:'chars/german_winter',usW:'chars/us_winter',ranger:'chars/us_ranger',officer:'chars/german_officer',nightjar:'chars/nightjar',kessler:'chars/kessler'};
 const CHLOAD={};
-function loadCharKey(k){if(CHLOAD[k])return CHLOAD[k];return CHLOAD[k]=mkLoader().loadAsync(BASE+'models/'+CHAR_FILES[k]+'.glb').then(g=>{const b=new THREE.Box3().setFromObject(g.scene);const h=b.max.y-b.min.y;const tall=k==='kessler'?1.86:k==='nightjar'?1.7:1.78;const sc=tall/(h||tall);
-  g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material)o.material.envMapIntensity=.4;}});CHAR[k]=[{scene:g.scene,anims:g.animations,scale:sc,minY:b.min.y,file:k}];}).catch(e=>console.warn('char',k,e&&e.message));}
+function loadCharKey(k){if(CHLOAD[k])return CHLOAD[k];return CHLOAD[k]=mkLoader().loadAsync(BASE+'models/'+CHAR_FILES[k]+'.glb').then(async g=>{await capTex(g.scene,texCap(1024,640,384));const b=new THREE.Box3().setFromObject(g.scene);const h=b.max.y-b.min.y;const tall=k==='kessler'?1.86:k==='nightjar'?1.7:1.78;const sc=tall/(h||tall);
+  g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material)o.material.envMapIntensity=1.25;}});CHAR[k]=[{scene:g.scene,anims:g.animations,scale:sc,minY:b.min.y,file:k}];}).catch(e=>console.warn('char',k,e&&e.message));}
 const LV_ASSETS={
   2:{m:['farmhouse','barn','hedge','oak','mgNest','opel','crates','ammo','drum','rock','jeep','sherman','radio','panzer'],c:['nightjar']},
   3:{m:['paris','lamp','cafe','wreck','loco','freight','opel','kubel','crates','drum','rubble','ammo','sherman'],c:['nightjar','officer']},
@@ -1336,7 +1344,37 @@ const LODG={};
 function lumpy(g,amt,seed){const p=g.attributes.position,v=new V3();let s=seed;const r=()=>((s=Math.imul(s^s>>>13,1274126177)+1013904223|0)>>>0)/4294967296;const cache=new Map();
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const key=v.x.toFixed(3)+v.y.toFixed(3)+v.z.toFixed(3);let k=cache.get(key);if(k===undefined){k=1+(r()-.5)*amt;cache.set(key,k);}p.setXYZ(i,v.x*k,v.y*(1+(k-1)*.6),v.z*k);}g.computeVertexNormals();return g;}
 function tint(g,fn){const p=g.attributes.position,c=new Float32Array(p.count*3),col=new THREE.Color(),v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);fn(v,col);c.set([col.r,col.g,col.b],i*3);}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g;}
-function lodGeo(k){if(LODG[k])return LODG[k];const C=cmat();let g,m;
+// foliage cards: trees grown and rendered in Blender, shown on crossed planes for distance and hedges
+const FOLM={};
+function foliageMat(k){if(FOLM[k])return FOLM[k];const t=new THREE.TextureLoader().load(BASE+'textures/fol_'+k+'.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  const m=new THREE.MeshStandardMaterial({map:t,alphaTest:.42,side:THREE.DoubleSide,roughness:1,metalness:0,color:/snow/.test(k)?0xffffff:0xe6ead8,envMapIntensity:1.1,emissive:/snow/.test(k)?0x0a0c10:0x10160a,emissiveIntensity:1});
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <alphatest_fragment>','diffuseColor.a*=1.+min(.5,max(0.,length(fwidth(vMapUv*512.))-1.)*.12);\n#include <alphatest_fragment>');
+    if(/sprig|bough/.test(k)){sh.uniforms.uWT=GX_WT;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uWT;').replace('#include <begin_vertex>',`#include <begin_vertex>
+      {vec3 wq=vec3(0.);
+      #ifdef USE_INSTANCING
+        wq=instanceMatrix[3].xyz;
+      #endif
+      float h=max(0.,position.y);float sw=sin(uWT*1.1+wq.x*.13+wq.z*.09)+.45*sin(uWT*2.6+wq.z*.21);float fl=sin(uWT*3.7+position.x*2.1+position.z*1.7+position.y)*.035;transformed.x+=sw*h*.012+fl;transformed.z+=sw*h*.007+fl*.6;}`);}};return FOLM[k]=m;}
+// near trees and bushes: a branch skeleton dressed with many leafy sprig cards (seeded, built once)
+const FOLN={};
+function foliageNear(k){if(FOLN[k])return FOLN[k];let sd=k==='oak'?21:k==='hedge'?8:5;const R=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;},U=(a,b)=>a+(b-a)*R(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const lp=[],ln=[],lu=[],bp=[],bn=[];const card=(c,ax,ay,n)=>{const q=[[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,-1,0,0],[1,1,1,1],[-1,1,0,1]];for(const [i,j,u,v] of q){lp.push(c.x+ax.x*i+ay.x*j,c.y+ax.y*i+ay.y*j,c.z+ax.z*i+ay.z*j);ln.push(n.x,n.y,n.z);lu.push(u*.99+.005,v*.99+.005);}};
+  const tube=(a,b,r0,r1,m=7)=>{const d=b.clone().sub(a).normalize(),u=Math.abs(d.y)>.9?V(1,0,0).cross(d).normalize():V(0,1,0).cross(d).normalize(),w=d.clone().cross(u);const P=(c,r,t)=>{const n=u.clone().multiplyScalar(Math.cos(t)).addScaledVector(w,Math.sin(t));return [c.clone().addScaledVector(n,r),n];};
+    for(let i=0;i<m;i++){const t0=i/m*6.2832,t1=(i+1)/m*6.2832;const A=P(a,r0,t0),B=P(a,r0,t1),C=P(b,r1,t1),D=P(b,r1,t0);for(const [p,n] of[A,C,B,A,D,C]){bp.push(p.x,p.y,p.z);bn.push(n.x,n.y,n.z);}}};
+  let leaf='sprig';
+  if(k==='oak'){const tips=[];const grow=(p,d,L,r,lv)=>{const n=lv?3:5;for(let i=0;i<n;i++){d=d.clone().add(V(U(-.2,.2),U(-.05,.2),U(-.2,.2)).multiplyScalar(lv?1:.5)).normalize();const q=p.clone().addScaledVector(d,L/n);tube(p,q,r,r*.84,lv?5:9);p=q;r*=.84;
+        if(lv<2&&i>=(lv?0:2))for(let j=0;j<(lv?2:3);j++){const a=U(0,6.283),e=V(Math.cos(a),U(.15,.75),Math.sin(a)).normalize().multiplyScalar(.8).addScaledVector(d,.45).normalize();grow(p,e,L*U(.5,.68),r*.6,lv+1);}
+        if(lv>=1)tips.push(p.clone());}};tube(V(0,-.2,0),V(0,.5,0),.52,.36,9);grow(V(0,.45,0),V(0,1,0),5.2,.35,0);
+    const c0=V(0,6,0);for(const t of tips){for(let j=0;j<2;j++){const o=t.clone().add(V(U(-.7,.7),U(-.4,.7),U(-.7,.7))),n=o.clone().sub(c0).normalize().add(V(0,.55,0)).normalize();const ax=V(U(-1,1),U(-.35,.35),U(-1,1)).normalize(),ay=V(U(-.35,.35),1,U(-.35,.35));ay.addScaledVector(ax,-ay.dot(ax)).normalize();const z=U(.75,1.15);card(o,ax.multiplyScalar(z),ay.multiplyScalar(z),n);}}}
+  else if(k==='hedge'){for(let i=0;i<34;i++){const a=U(0,6.283),y=U(.25,2.0),e=Math.sqrt(Math.max(.1,1-Math.pow((y-.9)/1.5,2))),q=Math.sqrt(R());const o=V(Math.cos(a)*1.05*e*q,y,Math.sin(a)*.8*e*q),n=V(Math.cos(a)*.7,.45+y*.3,Math.sin(a)*.7).normalize();const ax=V(U(-1,1),U(-.25,.25),U(-1,1)).normalize(),ay=V(U(-.3,.3),1,U(-.3,.3));ay.addScaledVector(ax,-ay.dot(ax)).normalize();const z=U(.55,.8);card(o,ax.multiplyScalar(z),ay.multiplyScalar(z),n);}}
+  else{const sn=k==='snowpine',H=sn?14.3:18.2,W=sn?4:4.7;leaf=sn?'snowbough':'bough';tube(V(0,-.2,0),V(0,H*.55,0),.26,.13,8);tube(V(0,H*.55,0),V(0,H,0),.13,.02,6);
+    for(let y=1.9;y<H-.3;y+=U(.36,.52)*(1.15-y/H*.55)){const L=W*Math.pow(1-y/H,.82)*U(.85,1.1)+.25,m=6+(R()*3|0),a0=U(0,6.283);for(let i=0;i<m;i++){const a=a0+i/m*6.283+U(-.2,.2),dr=-.22-.25*(1-y/H)+U(-.08,.08);const d=V(Math.cos(a),dr,Math.sin(a)).normalize(),s=V(-Math.sin(a),U(-.45,.45),Math.cos(a)).normalize();card(V(0,y,0).addScaledVector(d,L*.5),d.clone().multiplyScalar(L*.52),s.multiplyScalar(L*.30+.12),V(Math.cos(a)*.55,.85,Math.sin(a)*.55).normalize());}}}
+  const G=(p,n,u)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));if(u)g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));return g;};
+  const out=[{g:G(lp,ln,lu),m:foliageMat(leaf)}];if(bp.length)out.push({g:G(bp,bn),m:new THREE.MeshStandardMaterial({color:0x5a4a3a,roughness:1})});return FOLN[k]=out;}
+function foliageCards(w,y0,y1,n,split){const P=[],N=[],U=[];for(let i=0;i<n;i++){const a=i/n*Math.PI,cx=Math.cos(a)*w/2,cz=Math.sin(a)*w/2;const u0=split?(i%2)*.5:0,u1=split?u0+.5:1;const q=[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]];
+  for(const [sx,v] of q){P.push(cx*sx,v?y1:y0,cz*sx);const nx=cx*sx/w*1.1,ny=.75+v*.5,nz=cz*sx/w*1.1,l=Math.hypot(nx,ny,nz);N.push(nx/l,ny/l,nz/l);U.push(sx<0?u0+.003:u1-.003,v);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));return g;}
+function lodGeo(k){if(LODG[k])return LODG[k];if(!window.__oldTrees){const F={oak:['oak',12,-.1,10.8,3,1],pine:['pine',8.6,-.1,16.2,3,0],snowpine:['snowpine',7.4,-.1,13.6,3,0]}[k];if(F)return LODG[k]={g:foliageCards(...F.slice(1)),m:foliageMat(F[0])};if(k!=='dead')return LODG[k]={g:foliageCards(3.3,-.05,2.2,3,0),m:foliageMat('bush')};}const C=cmat();let g,m;
   const lm=()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:false});
   const merge=(gs)=>{const out=mergeGeometries(gs.map(x=>x.index?x.toNonIndexed():x),false);out.computeVertexNormals();return out;};
   if(k==='pine'||k==='snowpine'){const snow=k==='snowpine';const parts=[];const H0=snow?12.5:15.5,R0=snow?3.6:4.2;
@@ -1350,10 +1388,10 @@ function lodGeo(k){if(LODG[k])return LODG[k];const C=cmat();let g,m;
     g=tint(g,(v,c)=>{const n=Math.sin(v.x*4.1+v.y*3.3+v.z*2.7)*.5+.5;c.setRGB(.05+n*.04,.09+n*.06,.035+n*.02);});m=lm();}
   return LODG[k]={g,m};}
 function lodDist(){return ({low:38,medium:60,high:90,ultra:140})[S.quality]||60;}
-function makeLOD(key,mats,root){if(!mats.length)return;const hi=AS.instance(key,mats,root);if(!hi.length)return;const {g,m}=lodGeo(key);const lo=new THREE.InstancedMesh(g,m,mats.length);mats.forEach((M,i)=>lo.setMatrixAt(i,M));lo.computeBoundingSphere();lo.castShadow=true;lo.receiveShadow=true;root.add(lo);
-  const L={key,mats,hi,lo,pos:mats.map(M=>new V3().setFromMatrixPosition(M))};LV.lods.push(L);updLOD(L,true);}
+function makeLOD(key,mats,root){if(!mats.length)return;const near=!window.__oldTrees&&/^(oak|hedge|pine|snowpine)$/.test(key);const hi=near?foliageNear(key).map(({g,m})=>{const I=new THREE.InstancedMesh(g,m,mats.length);mats.forEach((M,i)=>I.setMatrixAt(i,M));I.computeBoundingSphere();I.castShadow=true;I.receiveShadow=true;root.add(I);return I;}):AS.instance(key,mats,root);if(!hi.length)return;const {g,m}=lodGeo(key);const lo=new THREE.InstancedMesh(g,m,mats.length);mats.forEach((M,i)=>lo.setMatrixAt(i,M));lo.computeBoundingSphere();lo.castShadow=true;lo.receiveShadow=true;root.add(lo);
+  const L={key,mats,hi,lo,parts:near?hi.map(()=>({mat4:new THREE.Matrix4()})):null,pos:mats.map(M=>new V3().setFromMatrixPosition(M))};LV.lods.push(L);updLOD(L,true);}
 const _lm=new THREE.Matrix4();
-function updLOD(L){const c=camera.position,d2=lodDist()**2;const parts=AS.MODELS[L.key].parts;let h=0,l=0;
+function updLOD(L){const c=camera.position,d2=lodDist()**2;const parts=L.parts||AS.MODELS[L.key].parts;let h=0,l=0;
   for(let i=0;i<L.mats.length;i++){const dx=L.pos[i].x-c.x,dz=L.pos[i].z-c.z;if(dx*dx+dz*dz<d2){for(let p=0;p<parts.length;p++){_lm.multiplyMatrices(L.mats[i],parts[p].mat4);L.hi[p].setMatrixAt(h,_lm);}h++;}else L.lo.setMatrixAt(l++,L.mats[i]);}
   for(const im of L.hi){im.count=h;im.instanceMatrix.needsUpdate=true;}L.lo.count=l;L.lo.instanceMatrix.needsUpdate=true;}
 function flushLODs(){for(const k in LV.inst)makeLOD(k,LV.inst[k],LV.root);LV.inst={};}
@@ -1488,7 +1526,7 @@ function spawnNightjar(x,z){if(!CHAR.nightjar||!LV)return null;if(LV.nj&&LV.nj.a
 const LEVELS={};
 const riverH=(x,z)=>{const d=Math.abs(z);const bank=d<26?-4+(d/26)*2:d<32?-2+(d-26)/6*5:3+nz(x,z,.25);return bank;};
 const riverCol=(x,z,y)=>y<-1?0x3b3a33:y<2.6?0x6b6250:0x5a6438;
-LEVELS[2]={title:'HEDGEROW HELL',op:'OPERATION OVERLORD',place:'Bocage country, Normandy',date:'June 12, 1944 — 14:10',env:'day',grass:18000,artillery:false,
+LEVELS[2]={title:'HEDGEROW HELL',op:'OPERATION OVERLORD',place:'Bocage country, Normandy',date:'June 12, 1944 — 14:10',env:'day',grass:12240,artillery:false,
   brief:['Six days after D-Day, the advance has stalled in the bocage — a maze of ancient hedgerows, each one a natural fortress.','A Resistance radio operator, code-named Nightjar, has asked for an American unit at a farmhouse south of Saint-Lô. She says she has information worth dying for.','Break through the hedgerows, reach the farm, and keep her alive.'],
   H:(x,z)=>nz(x,z,.9),col:(x,z,y)=>y>1.5?0x55663a:0x4c5a32,start:[0,85,0],
   build(B){B.hedge(-110,40,110,40,[110-20,110+25]);B.hedge(-110,0,110,0,[110+5]);B.hedge(-110,-40,110,-40,[110-30,110+30]);B.hedge(-60,90,-60,-100);B.hedge(60,90,60,-100);
@@ -1520,7 +1558,7 @@ LEVELS[3]={title:'GHOSTS OF PARIS',op:'THE LIBERATION OF PARIS',place:'Rail yard
   ],
   outro:[['NIGHTJAR','Götterdämmerung. The twilight of the gods.','n3_4',3.4],['KANE','A weapon?','k3_3',1.6],['NIGHTJAR','A plan. I do not know yet. But one name is on every crate. Oberst Wolfram Kessler.','n3_5',5]]};
 
-LEVELS[4]={title:'IRON CORRIDOR',op:'THE FALAISE POCKET',place:'Ruined village near Chambois',date:'August 20, 1944 — 19:05',env:'dusk',grass:9000,artillery:true,
+LEVELS[4]={title:'IRON CORRIDOR',op:'THE FALAISE POCKET',place:'Ruined village near Chambois',date:'August 20, 1944 — 19:05',env:'dusk',grass:6120,artillery:true,
   brief:['The German Seventh Army is trapped in the Falaise Pocket. Its last escape route runs through a ruined crossroads village.','Two 88mm anti-tank guns are stopping our armor from closing the gap.','Clear the village, destroy the guns, and hold the crossroads until the tanks arrive.'],
   H:(x,z)=>nz(x,z,.45),col:(x,z,y)=>Math.abs(x)<5||Math.abs(z)<5?0x6b5f4c:0x5b5f3a,start:[0,85,0],
   build(B){const C=cmat();const spots=[[-18,40],[18,45],[-20,18],[20,20],[-30,-8],[30,-6],[-18,-30],[16,-34],[-34,-48],[34,-50],[-12,62],[14,64]];
@@ -1534,7 +1572,7 @@ LEVELS[4]={title:'IRON CORRIDOR',op:'THE FALAISE POCKET',place:'Ruined village n
   ],
   outro:[['LT. HAYES (radio)','Armor\'s through. The pocket is closing. Good work, Kane.','h4_3',3.6],['SGT. MILLER','Funny thing, Sarge. Kessler\'s outfit pulled out east before the trap shut.','m4_2',4],['KANE','Like they knew.','k4_1',1.8]]};
 
-LEVELS[5]={title:'BRIDGE AT NIJMEGEN',op:'OPERATION MARKET GARDEN',place:'River Waal, Nijmegen',date:'September 20, 1944 — 15:30',env:'overcast',grass:6000,artillery:true,
+LEVELS[5]={title:'BRIDGE AT NIJMEGEN',op:'OPERATION MARKET GARDEN',place:'River Waal, Nijmegen',date:'September 20, 1944 — 15:30',env:'overcast',grass:4080,artillery:true,
   brief:['Market Garden depends on bridges. The great road bridge at Nijmegen must be taken intact.','German engineers have wired it with demolition charges.','Clear the southern approach, cut the charges, and hold the far end against the counterattack.'],
   H:riverH,col:riverCol,start:[0,85,0],
   build(B){const C=cmat();B.water(-.4,-160,-30,160,30);B.bridge(0,32,-32,8,3);for(const [x,z] of [[-20,50],[22,48],[-35,70],[35,72],[-20,-50],[24,-52],[-38,-70],[40,-72]])B.house(x,z,9,8,{floors:2,mat:x<0?C.brick:C.plaster,rot:x<0?Math.PI/2:-Math.PI/2,ruined:Math.random()<.4});
@@ -1547,7 +1585,7 @@ LEVELS[5]={title:'BRIDGE AT NIJMEGEN',op:'OPERATION MARKET GARDEN',place:'River 
   ],
   outro:[['LT. HAYES (radio)','The bridge is ours.','h5_3',2],['PVT. RUIZ','For now, right Sarge?','r5_2',2],['KANE','For now.','k5_1',1.4]]};
 
-LEVELS[6]={title:'THE GREEN HELL',op:'BATTLE OF HÜRTGEN FOREST',place:'Hürtgen Forest, Germany',date:'November 16, 1944 — 08:15',env:'rain',weather:'rain',grass:5000,artillery:true,treeBursts:true,
+LEVELS[6]={title:'THE GREEN HELL',op:'BATTLE OF HÜRTGEN FOREST',place:'Hürtgen Forest, Germany',date:'November 16, 1944 — 08:15',env:'rain',weather:'rain',grass:3400,artillery:true,treeBursts:true,
   brief:['The Hürtgen is a dark, freezing pine forest where the trees themselves become weapons — artillery bursts in the canopy and rains splinters down.','A German courier carrying Kessler\'s orders was last seen at a forest command post.','Push through the bunker line and recover those documents.'],
   H:(x,z)=>nz(x,z,1.6),col:(x,z,y)=>Math.abs(x+Math.sin(z*.05)*8)<4?0x3e3628:0x2f3424,start:[0,85,0],
   build(B){const path=(x,z)=>Math.abs(x+Math.sin(z*.05)*8)<6;B.forest(260,-120,-120,120,120,'pine',(x,z)=>path(x,z)||Math.hypot(x+20,z+30)<10||Math.hypot(x-25,z+60)<10||Math.hypot(x,z+85)<14||Math.hypot(x,z-85)<8);
@@ -1587,7 +1625,7 @@ LEVELS[8]={title:'SIEGE OF BASTOGNE',op:'THE BATTLE OF THE BULGE',place:'Bastogn
   ],
   outro:[['SGT. MILLER','They asked the General to surrender. He sent back one word. Nuts.','m8_2',4],['KANE','Patton is coming. We hold a little longer.','k8_1',2.8]]};
 
-LEVELS[9]={title:'BRIDGE AT REMAGEN',op:'CROSSING THE RHINE',place:'Ludendorff Bridge, Remagen',date:'March 7, 1945 — 15:50',env:'day',grass:9000,artillery:true,
+LEVELS[9]={title:'BRIDGE AT REMAGEN',op:'CROSSING THE RHINE',place:'Ludendorff Bridge, Remagen',date:'March 7, 1945 — 15:50',env:'day',grass:6120,artillery:true,
   brief:['The Germans have blown every bridge over the Rhine — except one. The Ludendorff railway bridge at Remagen still stands.','It is wired for demolition and the detonators could fire at any moment.','Rush the bridge, cut the wires, and clear the tunnel on the east bank. Intelligence says Kessler crossed here.'],
   H:riverH,col:riverCol,start:[0,85,0],
   build(B){const C=cmat();B.water(-.4,-160,-30,160,30);B.bridge(0,32,-32,9,3);B.rails(0,30,-30);for(const [x,z] of [[-24,48],[24,50],[-36,66]])B.house(x,z,9,8,{mat:C.stone,rot:Math.PI/2,ruined:true});
@@ -2454,7 +2492,7 @@ function updStealth(dt){if(!LV||!LV.def||!LV.def.stealth||state!=='play'){if(STL
 function stealthStart(){STL.det=0;STL.lights=[];for(const f of STL.flares){scene.remove(f.L);scene.remove(f.s);}STL.flares=[];STL.sirenT=0;LV.alarm=false;LV.ghost=true;
   try{equip(0,'thompson',{muzzle:'supp'});equip(1,'m1911',{muzzle:'supp'});pl.cur=0;}catch(_){}
   for(const a of allies)scene.remove(a.g);allies.length=0;stSearchlight(-45,44,-.15,.9);stSearchlight(45,44,-.9,.15);stSearchlight(-30,-46,-.2,.7);}
-LEVELS[11]={title:'SILENT NIGHT',op:'OPERATION NEPTUNE — SPECIAL OPS',place:'German fuel depot near Carentan',date:'June 9, 1944 — 02:15',env:'night',grass:12000,artillery:false,stealth:true,
+LEVELS[11]={title:'SILENT NIGHT',op:'OPERATION NEPTUNE — SPECIAL OPS',place:'German fuel depot near Carentan',date:'June 9, 1944 — 02:15',env:'night',grass:8160,artillery:false,stealth:true,
   brief:['Bonus mission. A German fuel depot is refuelling the armour that has the bocage locked down.','Go in at night with a silenced Thompson and pistol. Stay low — crouch and prone make you much harder to see. Searchlights sweep the hedgerows.','Knife sentries from behind, cut the field telephones, plant charges on the fuel trucks, and get out. If the alarm goes off, flares go up and reinforcements come running.'],
   H:LEVELS[2].H,col:LEVELS[2].col,start:[0,85,0],
   build(B){LEVELS[2].build(B);B.put('radio',-40,H(-40,-4),-4,0,1,{});B.put('radio',38,H(38,-3),-3,0,1,{});B.barrel(-30,-50,true);B.barrel(22,-58,true);},
@@ -2697,8 +2735,8 @@ function weatherize(root,url){url=String(url);let kind=/fp_arms/.test(url)?'arms
   root.updateMatrixWorld(true);const bb=new THREE.Box3();{const t=new V3();root.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;const P=o.geometry.attributes.position;const st=Math.max(1,Math.floor(P.count/400));for(let i=0;i<P.count;i+=st){t.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);bb.expandByPoint(t);}});if(bb.isEmpty())bb.setFromObject(root);}const y0=bb.min.y,hh=Math.max(.01,bb.max.y-bb.min.y);const sz=bb.getSize(new V3());const sc=kind==='char'?1.78/Math.max(.01,sz.y):kind==='veh'?6/Math.max(.01,Math.max(sz.x,sz.z)):1;
   const v=new V3();root.traverse(o=>{if(!o.isMesh)return;if(kind==='char'||kind==='veh'){o.castShadow=true;o.receiveShadow=true;}const g=o.geometry;if(!worldN&&g&&g.attributes.position&&!g.attributes.aNP){const P=g.attributes.position;const a=new Float32Array(P.count),n=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);a[i]=(v.y-y0)/hh;n[i*3]=(v.x-bb.min.x)*sc;n[i*3+1]=(v.y-y0)*sc;n[i*3+2]=(v.z-bb.min.z)*sc;}g.setAttribute('aH',new THREE.BufferAttribute(a,1));g.setAttribute('aNP',new THREE.BufferAttribute(n,3));}
     const mats=Array.isArray(o.material)?o.material:[o.material];const out=mats.map(m=>{if(!m||!m.isMeshStandardMaterial)return m;if(m.transparent||m.alphaTest>0||/eye|dark|glass|visor|scar/i.test(m.name||''))return m;
-      if(window.__noSkinP!==1&&kind==='char'&&/skin/i.test(m.name||'')){const p=skinPhysical(m);return p;}
-      if(g&&g.attributes.aNP){m.defines=m.defines||{};if(mudH>0)m.defines.USE_AH='';m.defines.USE_NP='';}{const nm=m.name||'';const k=/jacket|trouser|tunic|wool|coat|breech|canvas|webbing|cap_crown|uniform|cloth|chute/i.test(nm)?1:/leather|boot|glove|strap/i.test(nm)?2:/steel|helmet|metal|paint|armou?r|iron|rust/i.test(nm)||kind==='veh'?3:0;if(k&&!lowQ&&(kind==='char'||kind==='veh'||kind==='arms')){m.defines=m.defines||{};m.defines.WEA_BUMP='';m.defines.WEA_K=k;m.defines.WEA_BS=(k===1?'0.05':k===2?'0.025':kind==='veh'?'0.03':'0.02');m.defines.WEA_CV=(k===1?'0.16':k===2?'0.08':'0.07');}}weaPatch(m,mudH,worldN,sc);if(kind==='veh'||kind==='env')m.envMapIntensity=Math.max(m.envMapIntensity||1,.9);return m;});
+      if(window.__noSkinP!==1&&kind==='char'&&/skin/i.test(m.name||'')&&!/_B$/.test(m.name)){const p=skinPhysical(m);return p;}
+      if(g&&g.attributes.aNP){m.defines=m.defines||{};if(mudH>0)m.defines.USE_AH='';m.defines.USE_NP='';}{const nm=m.name||'';const k=/jacket|trouser|tunic|wool|coat|breech|canvas|webbing|cap_crown|uniform|cloth|chute/i.test(nm)?1:/leather|boot|glove|strap/i.test(nm)?2:/steel|helmet|metal|paint|armou?r|iron|rust/i.test(nm)||kind==='veh'?3:0;if(k&&!lowQ&&!/_B$/.test(nm)&&(kind==='char'||kind==='veh'||kind==='arms')){m.defines=m.defines||{};m.defines.WEA_BUMP='';m.defines.WEA_K=k;m.defines.WEA_BS=(k===1?'0.05':k===2?'0.025':kind==='veh'?'0.03':'0.02');m.defines.WEA_CV=(k===1?'0.16':k===2?'0.08':'0.07');}}weaPatch(m,mudH,worldN,sc);if(kind==='veh'||kind==='env')m.envMapIntensity=Math.max(m.envMapIntensity||1,.9);return m;});
     o.material=Array.isArray(o.material)?out:out[0];});}
 function updWeather01(){const e=ENV_CUR||'day';let dust=.3,wet=0,snow=0,dc=[.58,.53,.44],mc=[.21,.17,.12];
   if(e==='overcast'){dust=.22;}else if(e==='rain'){dust=0;wet=S.weather!==false?.85:.35;mc=[.16,.13,.1];}else if(/snow/.test(e)){dust=0;snow=.7;mc=[.3,.29,.29];}else if(e==='night'){dust=.15;}else if(e==='dusk'){dust=.32;dc=[.6,.5,.4];}
@@ -2794,7 +2832,7 @@ const HERO=()=>isInd()?'Arjun':'Kane';const HEROU=()=>isInd()?'ARJUN':'KANE';
 const RECOL=new Map();
 function recolorTex(tex,hex,gain=1){if(!tex||!tex.image)return tex;const key=tex.uuid+'|'+hex+'|'+gain;if(RECOL.has(key))return RECOL.get(key);
   const img=tex.image;const W=Math.min(1024,img.width||1024),Hh=Math.min(1024,img.height||1024);const cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const cx=cv.getContext('2d',{willReadFrequently:true});
-  try{cx.drawImage(img,0,0,W,Hh);}catch(e){return tex;}const d=cx.getImageData(0,0,W,Hh),p=d.data;let sum=0,n=0;for(let i=0;i<p.length;i+=64){sum+=p[i]*.3+p[i+1]*.59+p[i+2]*.11;n++;}const mean=Math.max(8,sum/n);
+  try{cx.drawImage(img,0,0,W,Hh);}catch(e){return tex;}const d=cx.getImageData(0,0,W,Hh),p=d.data;let sum=0,n=0;for(let i=0;i<p.length;i+=64){const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11;if(l<6)continue;sum+=l;n++;}const mean=Math.max(8,sum/Math.max(1,n))*1.12;
   const tr=(hex>>16&255)*gain,tg=(hex>>8&255)*gain,tb=(hex&255)*gain;for(let i=0;i<p.length;i+=4){const l=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/mean;const k=Math.pow(l,.9);p[i]=Math.min(255,tr*k);p[i+1]=Math.min(255,tg*k);p[i+2]=Math.min(255,tb*k);}
   cx.putImageData(d,0,0);const t=tex.clone();t.source=new THREE.Source(cv);t.needsUpdate=true;RECOL.set(key,t);return t;}
 function cloneWea(m){const c=m.clone();if(m.userData.wea){c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.userData.wea=1;}return c;}
@@ -2852,13 +2890,14 @@ function vegGeo(kind){return VEG['g'+kind]||(VEG['g'+kind]=(()=>{const parts=[];
       for(let k=0;k<3;k++){const l=new THREE.PlaneGeometry(1.3,2.4);l.rotateY(rnd(0,3));l.rotateX(rnd(-.4,.4));const yy=h*(.62+k*.13);l.translate(Math.cos(a)*r+Math.sin(lean)*yy*Math.cos(a),yy,Math.sin(a)*r+Math.sin(lean)*yy*Math.sin(a));ls.push(l);}}
     parts.push([mergeGeos(cs),'culm'],[mergeGeos(ls),'bam']);}
   else if(kind==='banana'){const st=new THREE.CylinderGeometry(.12,.16,1.6,6);st.translate(0,.8,0);const ls=[];for(let i=0;i<7;i++){const l=bendPlane(.75,2.3,5,1.1,.05);l.rotateX(-Math.PI*.12-rnd(0,.35));l.rotateY(i/7*Math.PI*2+rnd(-.3,.3));l.translate(0,1.4,0);ls.push(l);}parts.push([st,'culmD'],[mergeGeos(ls),'leaf']);}
-  else if(kind==='canopy'){const tr=new THREE.CylinderGeometry(.32,.55,13,8,3);tr.translate(0,6.5,0);const cs=[];for(let i=0;i<5;i++){const c=lumpy(new THREE.IcosahedronGeometry(rnd(2.6,3.8),1),.35,i*7+3);c.scale(1,.5,1);c.translate(rnd(-2.2,2.2),rnd(11,14.5),rnd(-2.2,2.2));cs.push(c);}parts.push([tr,'bark'],[mergeGeos(cs),'crown']);}
+  else if(kind==='canopy'){const tr=new THREE.CylinderGeometry(.32,.55,13,8,3);tr.translate(0,6.5,0);const cs=[];if(!window.__oldTrees)for(let i=0;i<64;i++){const a=rnd(0,6.283),q=Math.sqrt(Math.random())*4.6,z=rnd(1.9,2.7);const c=new THREE.PlaneGeometry(z,z);c.rotateZ(rnd(-.5,.5));c.rotateX(rnd(-1.1,.2));c.rotateY(rnd(0,6.283));const y=14.6-q*q*.11-rnd(0,1.5);c.translate(Math.cos(a)*q,y,Math.sin(a)*q);const n=c.attributes.normal;for(let j=0;j<n.count;j++){const v=new V3(Math.cos(a)*q*.16,.9,Math.sin(a)*q*.16).normalize();n.setXYZ(j,v.x,v.y,v.z);}cs.push(c);}else for(let i=0;i<5;i++){const c=lumpy(new THREE.IcosahedronGeometry(rnd(2.6,3.8),1),.35,i*7+3);c.scale(1,.5,1);c.translate(rnd(-2.2,2.2),rnd(11,14.5),rnd(-2.2,2.2));cs.push(c);}parts.push([tr,'bark'],[mergeGeos(cs),'crown']);}
+  else if(kind==='scrub'&&!window.__oldTrees)parts.push([foliageCards(1.25,-.03,.62,3,0),'scrub']);
   else if(kind==='scrub'){const cs=[];for(let i=0;i<4;i++){const c=lumpy(new THREE.IcosahedronGeometry(rnd(.3,.6),0),.4,i*3+1);c.scale(1,.6,1);c.translate(rnd(-.5,.5),.25,rnd(-.5,.5));cs.push(c);}parts.push([mergeGeos(cs),'scrub']);}
   else if(kind==='fern'){const ls=[];for(let i=0;i<6;i++){const l=bendPlane(.5,1.3,4,1.3,.05);l.rotateX(-Math.PI*.3);l.rotateY(i/6*Math.PI*2);ls.push(l);}parts.push([mergeGeos(ls),'frond']);}
   return parts;})());}
 function mergeGeos(list){const gs=list.map(g=>{const n=g.index?g.toNonIndexed():g;for(const k of Object.keys(n.attributes))if(!['position','normal','uv'].includes(k))n.deleteAttribute(k);return n;});return BGU.mergeGeometries(gs,false);}
 const VEGM={bark:()=>new THREE.MeshStandardMaterial({color:0x6b5a44,roughness:.95}),culm:()=>new THREE.MeshStandardMaterial({color:0x8d9a4c,roughness:.6}),culmD:()=>new THREE.MeshStandardMaterial({color:0x5c6a34,roughness:.8}),
-  crown:()=>new THREE.MeshStandardMaterial({color:0x2f4a22,roughness:.9,flatShading:true}),scrub:()=>new THREE.MeshStandardMaterial({color:0x7a7046,roughness:1,flatShading:true}),frond:()=>vegMat('frond',0xffffff),leaf:()=>vegMat('leaf',0xffffff),bam:()=>vegMat('bam',0xffffff)};
+  crown:()=>!window.__oldTrees?foliageMat('sprig'):new THREE.MeshStandardMaterial({color:0x2f4a22,roughness:.9,flatShading:true}),scrub:()=>!window.__oldTrees?(()=>{const m=foliageMat('grass');m.color.setHex(0xb09a62);m.emissive.setHex(0);return m;})():new THREE.MeshStandardMaterial({color:0x7a7046,roughness:1,flatShading:true}),frond:()=>vegMat('frond',0xffffff),leaf:()=>vegMat('leaf',0xffffff),bam:()=>vegMat('bam',0xffffff)};
 function vegMatOf(k){return VEG['M'+k]||(VEG['M'+k]=VEGM[k]());}
 function vegPut(kind,x,z,s=1){if(!LV)return;const y=H(x,z);(LV.veg=LV.veg||{});(LV.veg[kind]=LV.veg[kind]||[]).push(new THREE.Matrix4().compose(new V3(x,y-.05,z),new THREE.Quaternion().setFromAxisAngle(UP,rnd(0,6.28)),new V3(s,s*rnd(.9,1.12),s)));
   if(kind==='palm'||kind==='canopy'){const sc=kind==='canopy'?s*1.4:s*.6;const t=new THREE.Mesh(TRUNK_GEO,AS.COLMAT);t.position.set(x,y+2.5,z);t.scale.set(sc,1,sc);LV.root.add(t);t.updateMatrixWorld(true);LV.statics.push(t);LV.colliders.push({minx:x-.35*sc,maxx:x+.35*sc,minz:z-.35*sc,maxz:z+.35*sc,miny:y-1,maxy:y+6});}
@@ -2906,7 +2945,7 @@ LEVELS[101]={front:'ind',units:'3rd Indian Motor Brigade · Royal Garhwal Rifles
   outro:[['CAPT. MEHRA (radio)','Line tiki rahi. Shabash, Rawat. Shabash!','i1_8'],['NAIK IQBAL','Suna hai agla Italy hai. Pahad, Arjun... tere ghar jaise.','i1_9'],['ARJUN','Ghar jaisa kuch nahi hota. Par pahad... main samajhta hoon.','i1_10']]};
 
 const H102=(x,z)=>{const up=ssf(90,-80,z)*30;const spine=Math.max(0,Math.abs(x)-14)*(.18+.25*ssf(70,-40,z));return up-spine+nz(x,z,.5)+Math.sin(x*.21+z*.17)*.45+4*Math.exp(-((x+20)**2+(z-8)**2)/200)+(z<-70?ssf(-70,-80,z)*1.5:0);};
-LEVELS[102]={front:'ind',units:'4th Indian Division · Gurkhas, Rajputs, Sikhs',ch:'II',title:'THE MONASTERY',op:'THE BATTLE OF MONTE CASSINO',place:'Snakeshead Ridge, Monte Cassino, Italy',date:'February 18, 1944 — 05:10',env:'cassino',grass:4000,artillery:true,procHouses:false,noOfficer:false,hero:'Havildar Arjun Rawat — 4th Indian Division',
+LEVELS[102]={front:'ind',units:'4th Indian Division · Gurkhas, Rajputs, Sikhs',ch:'II',title:'THE MONASTERY',op:'THE BATTLE OF MONTE CASSINO',place:'Snakeshead Ridge, Monte Cassino, Italy',date:'February 18, 1944 — 05:10',env:'cassino',grass:2720,artillery:true,procHouses:false,noOfficer:false,hero:'Havildar Arjun Rawat — 4th Indian Division',
   brief:['February 1944. The road to Rome runs past Monte Cassino, and the ancient monastery on its summit looks down on every Allied move.','American and New Zealand attacks have failed. Now it is the turn of the 4th Indian Division — Gurkhas, Rajputs and Sikhs — climbing by night up Snakeshead Ridge.','Take Point 593, cut through the wire, and hold the slope below the monastery walls.'],
   H:H102,col:(x,z,y)=>z<-60?0x857c6c:(Math.sin(x*.4+z*.3)>.2?0x7a7263:0x6c6a4c),start:[0,95,0],
   build(B){const C=cmat();for(let i=0;i<60;i++){const x=rnd(-70,70),z=rnd(-85,110);if(Math.abs(x)<6&&z>-40)continue;B.rock(x,z,rnd(1.5,5));}
@@ -2927,7 +2966,7 @@ LEVELS[102]={front:'ind',units:'4th Indian Division · Gurkhas, Rajputs, Sikhs',
   outro:[['CAPT. MEHRA (radio)','Brigade peeche bula rahi hai. Jitna koi tik sakta tha... hum tike.','i2_8'],['NAIK IQBAL','Ek pahadi ke liye... itna khoon, yaara.','i2_9'],['ARJUN','Toh hum har ek ko yaad rakhenge. Ab Burma.','i2_10']]};
 
 const H103=(x,z)=>{const r=Math.max(Math.abs(x)*.95,Math.abs(z));return nz(x,z,.25)+Math.max(0,r-52)*.32+Math.pow(Math.max(0,r-52)/60,2)*12+Math.sin(x*.07)*Math.sin(z*.06)*ssf(50,70,r)*3;};
-LEVELS[103]={front:'ind',units:'7th Indian Division · Punjab, Sikh, Gurkha battalions',ch:'III',title:'THE ADMIN BOX',op:'THE BATTLE OF THE ADMIN BOX',place:'Sinzweya, Arakan, Burma',date:'February 7, 1944 — 22:30',env:'jungleNight',grass:9000,artillery:false,procHouses:true,noOfficer:true,jungle:true,hero:'Havildar Arjun Rawat — 7th Indian Division',
+LEVELS[103]={front:'ind',units:'7th Indian Division · Punjab, Sikh, Gurkha battalions',ch:'III',title:'THE ADMIN BOX',op:'THE BATTLE OF THE ADMIN BOX',place:'Sinzweya, Arakan, Burma',date:'February 7, 1944 — 22:30',env:'jungleNight',grass:6120,artillery:false,procHouses:true,noOfficer:true,jungle:true,hero:'Havildar Arjun Rawat — 7th Indian Division',
   brief:['February 1944. In the Arakan jungle the Japanese have cut off the 7th Indian Division. Its men have gathered in a small clearing at Sinzweya — the Admin Box — full of supply dumps, mules and the wounded.','There is no retreat. Food and ammunition now arrive only by parachute.','Hold the box, Havildar. If it falls, the whole front falls with it.'],
   H:H103,col:(x,z,y)=>Math.max(Math.abs(x)*.95,Math.abs(z))>52?0x3f4d2c:(Math.sin(x*.2)*Math.cos(z*.23)>.25?0x6e5c40:0x5f6a3c),start:[-6,18,0],
   build(B){const C=cmat();const R=(x,z)=>Math.max(Math.abs(x)*.95,Math.abs(z));
@@ -2947,7 +2986,7 @@ LEVELS[103]={front:'ind',units:'7th Indian Division · Punjab, Sikh, Gurkha batt
   outro:[['CAPT. MEHRA (radio)','Relief column pahunch gaya! Box tika raha, Rawat... Pehli baar, woh humse toote hain!','i3_8'],['NAIK IQBAL','Toh ab yeh jungle humara hai!','i3_9']]};
 
 const H104=(x,z)=>{const up=ssf(55,-60,z)*26;return up-Math.max(0,Math.abs(x)-10)*.22*ssf(60,-40,z)-(z<-80?(-80-z)*.5:0)+nz(x,z,.35)+Math.sin(x*.13+z*.09)*.4;};
-LEVELS[104]={front:'ind',units:'1st/17th Dogra · 3rd Carabiniers (tanks)',ch:'IV',title:'SIEGE OF IMPHAL',op:'THE BATTLE OF IMPHAL',place:'Nunshigum Ridge, Imphal, India',date:'April 13, 1944 — 09:00',env:'jungle',grass:16000,artillery:false,procHouses:true,noOfficer:true,jungle:true,hero:'Havildar Arjun Rawat — 5th Indian Division',
+LEVELS[104]={front:'ind',units:'1st/17th Dogra · 3rd Carabiniers (tanks)',ch:'IV',title:'SIEGE OF IMPHAL',op:'THE BATTLE OF IMPHAL',place:'Nunshigum Ridge, Imphal, India',date:'April 13, 1944 — 09:00',env:'jungle',grass:10880,artillery:false,procHouses:true,noOfficer:true,jungle:true,hero:'Havildar Arjun Rawat — 5th Indian Division',
   brief:['March 1944. The Japanese have crossed into India itself. Imphal is surrounded and supplied only from the air.','Nunshigum ridge looks straight down on the main airfield. If the enemy holds it, Imphal starves.','Advance with the tanks, blow the bunkers on the crest, and take the summit back.'],
   H:H104,col:(x,z,y)=>Math.abs(x+3)<2.6&&z>-72?0x7a6448:(Math.sin(x*.35+z*.2)>.3?0x7f8248:0x6f7a40),start:[-4,92,0],
   build(B){const C=cmat();for(const [x,z,r] of [[-24,70,.4],[-34,58,.1],[18,76,-.5],[28,64,-.2],[-16,84,.8]])tent(B,x,z,r,4,4.6);B.crates(-10,72,3);B.barrel(10,70,false);
@@ -2963,7 +3002,7 @@ LEVELS[104]={front:'ind',units:'1st/17th Dogra · 3rd Carabiniers (tanks)',ch:'I
   outro:[['CAPT. MEHRA (radio)','Nunshigum humara hai! Airfield bach gaya!','i4_6'],['RFN. DIL BAHADUR','Ab Kohima, Havildar-ji. Kehte hain sabse buri jagah hai.','i4_7'],['ARJUN','Toh hum sabse buri jagah jaayenge.','i4_8']]};
 
 const H105=(x,z)=>{let h=0;for(const e of[50,24,-2,-30,-58])h+=ssf(e+1.6,e-1.6,z)*2.6;return h+Math.max(0,Math.abs(x)-55)*.35+nz(x,z,.12);};
-LEVELS[105]={front:'ind',units:'Assam Regiment · Royal West Kents · 1st Punjab relief',ch:'V',title:'THE TENNIS COURT',op:'THE BATTLE OF KOHIMA',place:'The Deputy Commissioner\'s bungalow, Kohima',date:'April 18, 1944 — 18:40',env:'hillDusk',grass:9000,artillery:true,procHouses:false,noOfficer:true,jungle:true,final:true,hero:'Havildar Arjun Rawat — Indian Army',
+LEVELS[105]={front:'ind',units:'Assam Regiment · Royal West Kents · 1st Punjab relief',ch:'V',title:'THE TENNIS COURT',op:'THE BATTLE OF KOHIMA',place:'The Deputy Commissioner\'s bungalow, Kohima',date:'April 18, 1944 — 18:40',env:'hillDusk',grass:6120,artillery:true,procHouses:false,noOfficer:true,jungle:true,final:true,hero:'Havildar Arjun Rawat — Indian Army',
   brief:['April 1944. At Kohima, a few hundred men hold a ridge against an entire Japanese division.','On the terraced garden of the Deputy Commissioner\'s bungalow, the two sides are dug in on either side of a tennis court — barely twenty yards apart.','Hold the tennis court, Havildar. Relief is coming. It has to be.'],
   H:H105,col:(x,z,y)=>{const e=[50,24,-2,-30,-58].some(v=>Math.abs(z-v)<2);return e?0x6e5a40:(Math.sin(x*.3+z*.25)>.35?0x55603a:0x5f6a3c);},start:[0,70,0],
   build(B){const C=cmat();court(B,0,-16);trenchLine(B,-30,0,30,0,3.8);B.sandbags(-18,1.6,3.5);B.sandbags(18,1.6,3.5);trenchLine(B,-30,-33.5,30,-33.5,3.8);
@@ -3413,7 +3452,7 @@ function gunMat(m){if(!m||m.userData.gunUp)return m;const n=m.name||'';let out=m
 const VML={hemi:null,key:null,rim:new THREE.DirectionalLight(0xcfe0ff,1.4),flash:new THREE.PointLight(0xffb060,0,2.2,2)};
 VML.rim.position.set(1.4,.9,-2.4);vmScene.add(VML.rim);VML.flash.position.set(.06,-.03,-.6);vmScene.add(VML.flash);
 vmScene.children.forEach(o=>{if(o.isHemisphereLight)VML.hemi=o;else if(o.isDirectionalLight&&o!==VML.rim)VML.key=o;});
-function updVML(){const e=ENV[ENV_CUR]||{};const night=!!e.night;
+function updVML(){if(vmScene.environment!==scene.environment)vmScene.environment=scene.environment;const e=ENV[ENV_CUR]||{};const night=!!e.night;
   if(VML.key){VML.key.color.copy(sun.color).lerp(new THREE.Color(0xffd2a8),.35);VML.key.intensity=clamp(sun.intensity*.68,night?.5:.9,3.4);}
   if(VML.hemi){VML.hemi.color.copy(hemi.color);VML.hemi.groundColor.copy(hemi.groundColor);VML.hemi.intensity=hemi.intensity*(night?.8:1);}
   VML.rim.intensity=night?.45:e.inside?.3:1.4;VML.flash.intensity=muzzleLight.intensity*.05;}
@@ -3557,7 +3596,7 @@ window.__b16={VMA,vmShot,NX,nightSetup,tankFireFx};
 /* ==== B17 START: faces, hedgerows, FP legs, throw/knife/switch, foot IK, slope deaths, dogfights, damage screen, destruction, water ==== */
 // ---------- 2. soldier skin: less pink, a little grime ----------
 {const _w1=weatherize;weatherize=function(root,url){const r=_w1(root,url);const u=String(url);if(/us_soldier|axis_soldier|mg_gunner|chars\//.test(u))root.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
-    if(!/skin/i.test(m.name||'')||m.userData.skinUp)return;m.userData.skinUp=1;m.color.multiply(new THREE.Color(.86,.75,.66));m.roughness=Math.max(m.roughness,.6);
+    if(!/skin/i.test(m.name||'')||/_B$/.test(m.name)||m.userData.skinUp)return;m.userData.skinUp=1;m.color.multiply(new THREE.Color(.86,.75,.66));m.roughness=Math.max(m.roughness,.6);
     const ob=m.onBeforeCompile;m.onBeforeCompile=function(sh,rr){if(ob)ob.call(this,sh,rr);
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSkW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSkW=(modelMatrix*vec4(transformed,1.)).xyz;');
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSkW;').replace('#include <color_fragment>',`#include <color_fragment>
@@ -3565,7 +3604,7 @@ window.__b16={VMA,vmShot,NX,nightSetup,tankFireFx};
     const ck=m.customProgramCacheKey;m.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'|skin';};m.needsUpdate=true;});});return r;};}
 // ---------- 4. hedgerow clumps: several leafy lumps with dark undersides instead of one ball ----------
 let HEDGE_LUMP=null;
-function hedgeLump(){if(HEDGE_LUMP)return HEDGE_LUMP;const parts=[];for(let i=0;i<5;i++){const sg=new THREE.IcosahedronGeometry(rnd(.42,.62),1);sg.translate(rnd(-.45,.45),rnd(-.25,.45),rnd(-.35,.35));parts.push(lumpy(sg,.35,71+i));}
+function hedgeLump(){if(HEDGE_LUMP)return HEDGE_LUMP;if(!window.__oldTrees)return HEDGE_LUMP={g:foliageCards(2.5,-.82,.95,3,0),m:foliageMat('bush')};const parts=[];for(let i=0;i<5;i++){const sg=new THREE.IcosahedronGeometry(rnd(.42,.62),1);sg.translate(rnd(-.45,.45),rnd(-.25,.45),rnd(-.35,.35));parts.push(lumpy(sg,.35,71+i));}
   let g=mergeGeometries(parts.map(x=>x.index?x.toNonIndexed():x),false);g.computeVertexNormals();
   g=tint(g,(v,c)=>{const n=Math.sin(v.x*7.1+v.y*5.3+v.z*6.7)*.5+.5;const ao=clamp((v.y+.55)/1.1,0,1);c.setRGB((.07+n*.05)*(.5+ao*.7),(.12+n*.07)*(.5+ao*.7),(.05+n*.03)*(.5+ao*.6));});
   return HEDGE_LUMP={g,m:new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})};}
@@ -3683,4 +3722,4 @@ upgradeInput();menuRank();renderMissions();applySettings();resize();camera.fov=5
 Promise.all([loadProps(),loadCharacters(p=>{$('lbar').style.width=(p*100)+'%';})]).then(()=>setTimeout(()=>{if(SIDE==='ind')try{buildUniform('ind');}catch(_){}lbRender();if(!SIDE){show('side');return;}show('menu');setTimeout(()=>{try{if(state!=='air')checkLogin();}catch(_){}},900);},300));
 function simStep(dt){time+=dt;for(const mx of mixers)mx.update(dt);updParts(dt);updTracers(dt);updEmitters(dt);updSubs(dt);updAllies(dt);updEnemies(dt);updTanks(dt);updProcRigs(dt);updNades(dt);updMission(dt);updUpgrades(dt);upd09(dt);upd13(dt);if(state==='play'){updPlayer(dt);updVault(dt);updHUD(dt);}else if(state==='cine'&&cine)updCine(dt);}
 window.__step=(dt=1/24)=>{last=performance.now()-dt*1000;LOOPB(performance.now());};
-window.__game={endCine,loadWeapon,WMODELS,S,NET,IND,setSide,openHQ,netHost,netJoin,netLaunch,get SIDE(){return SIDE},getUp,goDown,buildUniform,LEVELS_IND:IND_CH,PROGRESS:()=>PROGRESS,get ARMS(){return ARMS},solveArms,get vmCam(){return vmCam},get BRL(){return BRL},tryVault,airSim:(n,dt=.05)=>{window.__airNR=1;for(let i=0;i<n;i++)updAir(dt);window.__airNR=0;},get AIR(){return AIR},startAir,airSpawnFighter,airKill,get STL(){return STL},brTake,brHeal,launchMode,get modeSel(){return modeSel},beginMode,bulletCam,bulletMesh,ensureLevelAssets:(n,f)=>ensureLevelAssets(n,f||(()=>{})),lvObj,tState,keys,get BCAM(){return BCAM},groundAt,colliders,sim:(n,dt=.05)=>{for(let i=0;i<n;i++)simStep(dt);},get MODE(){return MODE},beginMode,quickChat,setLean,useStreak,get MATCH(){return MATCH},SQ,get PROF(){return PROF},U,spawnArmor,streakCheck,trySlide,impact,surfOf,H,AS,fire:()=>fire(),explode:(x,y,z,b)=>explode(new V3(x,y,z),b,null),get hemi(){return hemi},get sun(){return sun},get rnd(){return renderer},get LO(){return LOADOUT},THREE,get EYE(){return EYE},FILL,get cine(){return cine},get LV(){return LV},get CUR(){return CUR},LEVELS,startLevel,startLevelObjective,switchWorld,lvTarget,WMODELS,mixers,get pModel(){return pModel},get TP(){return TP},hurt,spawnEnemy,CHAR,PROPS,VM,equip,LOADOUT:()=>LOADOUT,camera,scene,pl,mission,enemies,allies,stats,get state(){return state},setState:s=>state=s,startGameplay,setupMission,playCine,introCine,deploy,killEnemy};
+window.__game={renderer,endCine,loadWeapon,WMODELS,S,NET,IND,setSide,openHQ,netHost,netJoin,netLaunch,get SIDE(){return SIDE},getUp,goDown,buildUniform,LEVELS_IND:IND_CH,PROGRESS:()=>PROGRESS,get ARMS(){return ARMS},solveArms,get vmCam(){return vmCam},get BRL(){return BRL},tryVault,airSim:(n,dt=.05)=>{window.__airNR=1;for(let i=0;i<n;i++)updAir(dt);window.__airNR=0;},get AIR(){return AIR},startAir,airSpawnFighter,airKill,get STL(){return STL},brTake,brHeal,launchMode,get modeSel(){return modeSel},beginMode,bulletCam,bulletMesh,ensureLevelAssets:(n,f)=>ensureLevelAssets(n,f||(()=>{})),lvObj,tState,keys,get BCAM(){return BCAM},groundAt,colliders,sim:(n,dt=.05)=>{for(let i=0;i<n;i++)simStep(dt);},get MODE(){return MODE},beginMode,quickChat,setLean,useStreak,get MATCH(){return MATCH},SQ,get PROF(){return PROF},U,spawnArmor,streakCheck,trySlide,impact,surfOf,H,AS,fire:()=>fire(),explode:(x,y,z,b)=>explode(new V3(x,y,z),b,null),get hemi(){return hemi},get sun(){return sun},get rnd(){return renderer},get LO(){return LOADOUT},THREE,get EYE(){return EYE},FILL,get cine(){return cine},get LV(){return LV},get CUR(){return CUR},LEVELS,startLevel,startLevelObjective,switchWorld,lvTarget,WMODELS,mixers,get pModel(){return pModel},get TP(){return TP},hurt,spawnEnemy,CHAR,PROPS,VM,equip,LOADOUT:()=>LOADOUT,camera,scene,pl,mission,enemies,allies,stats,get state(){return state},setState:s=>state=s,startGameplay,setupMission,playCine,introCine,deploy,killEnemy};
