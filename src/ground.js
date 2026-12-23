@@ -35,14 +35,32 @@ export function makeDetailTexture(N=512){
   const t=new THREE.DataTexture(data,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.colorSpace=THREE.NoColorSpace;t.needsUpdate=true;
   return t;}
 
+const _w1=(()=>{const t=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);t.needsUpdate=true;return t;})();
+const GSET={uGR:{value:0},uGNS:{value:1}};for(const k of [1,2,3,4]){GSET['uG'+k+'c']={value:_w1};GSET['uG'+k+'n']={value:_w1};GSET['uG'+k+'m']={value:new THREE.Vector3(.2,.2,.2)};}
+const GMEAN={"cobble": [0.0974, 0.0903, 0.081], "grass": [0.0634, 0.0677, 0.0229], "soil": [0.0773, 0.057, 0.0356], "sand": [0.3513, 0.261, 0.1584], "jungle": [0.0547, 0.0402, 0.0164], "rock": [0.1579, 0.1459, 0.1279], "snow": [0.7566, 0.7933, 0.8411]};
+const GSET_GLSL=`uniform float uGR;uniform float uGNS;uniform sampler2D uG1c,uG1n,uG2c,uG2n,uG3c,uG3n,uG4c,uG4n;uniform vec3 uG1m,uG2m,uG3m,uG4m;vec2 gNX=vec2(0.);
+void gLay(sampler2D tc,sampler2D tn,vec3 m,float w,vec2 u,vec2 u2,vec2 ax,vec2 ay,vec2 bx,vec2 by,float fr,inout vec4 S,inout vec3 N,inout float wt){
+ vec3 c=textureGrad(tc,u,ax,ay).rgb/m;vec3 n=textureGrad(tn,u,ax,ay).xyz;float k=.22+fr*.5;
+ vec3 c2=textureGrad(tc,u2,bx,by).rgb/m;vec3 n2=textureGrad(tn,u2,bx,by).xyz;c=mix(c,c2,k);n=mix(n,n2,k*.6);
+ w*=.25+n.z*n.z*1.6;w=w*w*(1.+w);S+=vec4(min(c,vec3(3.)),n.z)*w;N.xy+=(n.xy*2.-1.)*w*(1.-fr*.65);wt+=w;}
+`;
+const GCACHE={};
+function gtex(url,size,srgb,aniso){const k=url+size;return GCACHE[k]||(GCACHE[k]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>{let s=im;if(size<im.width){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,size,size);s=c;}
+  const t=new THREE.Texture(s);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.needsUpdate=true;ok(t);};im.onerror=no;im.src=url;}));}
+let gReq=0;
+// names: [vegetation, soil, sand or snow, rock]
+export async function setGroundSet(base,names,size=1024,aniso=8){const id=++gReq;try{const L=await Promise.all(names.flatMap(n=>[gtex(base+'textures/gnd_'+n+'.webp',size,true,aniso),gtex(base+'textures/gnn_'+n+'.webp',size,false,aniso)]));if(id!==gReq)return;
+  names.forEach((n,i)=>{GSET['uG'+(i+1)+'c'].value=L[i*2];GSET['uG'+(i+1)+'n'].value=L[i*2+1];GSET['uG'+(i+1)+'m'].value.set(...(GMEAN[n]||[.2,.2,.2]));});GSET.uGR.value=1;}catch(e){if(id===gReq)GSET.uGR.value=0;}}
+export const groundSet=GSET;
+
 export function makeGroundMaterial(detail,{snow=false,anisotropy=8,roughness=.94}={}){
   detail.anisotropy=anisotropy;
   const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness,metalness:0});
-  m.userData.ground={uDetail:{value:detail},uSnow:{value:snow?1:0},uBump:{value:1}};
+  m.userData.ground={uDetail:{value:detail},uSnow:{value:snow?1:0},uBump:{value:1},...GSET};
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,m.userData.ground);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGWPos;varying vec3 vGWN;')
       .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvGWPos=(modelMatrix*vec4(transformed,1.0)).xyz;vGWN=normalize(mat3(modelMatrix)*objectNormal);');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uDetail;uniform float uSnow;uniform float uBump;varying vec3 vGWPos;varying vec3 vGWN;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uDetail;uniform float uSnow;uniform float uBump;varying vec3 vGWPos;varying vec3 vGWN;\n'+GSET_GLSL)
       .replace('#include <color_fragment>',`#include <color_fragment>
   float gDet=.5;float gRock=0.;float gMud=0.;
   {vec3 gc=diffuseColor.rgb;vec2 wuv=vGWPos.xz;
@@ -61,11 +79,22 @@ export function makeGroundMaterial(detail,{snow=false,anisotropy=8,roughness=.94
    c*=mix(vec3(1.),vec3(1.10,1.05,.80),wG*smoothstep(.45,.75,macro));
    c*=mix(1.,.82,wSn);
    gMud=smoothstep(.6,.76,texture2D(uDetail,wuv*.021+vec2(.2,.7)).b)*(1.-uSnow)*(1.-gRock)*(1.-wSa*.6);c=mix(c,c*vec3(.6,.56,.5),gMud*.75);
+   if(uGR>.5){ // scanned-style layers built from real scattered geometry, tinted by the level palette
+     float cd=length(vViewPosition);float fr=smoothstep(7.,42.,cd);vec2 U=wuv*.5;vec2 U2=mat2(.829,.559,-.559,.829)*wuv*.131+vec2(.37,.62);
+     vec4 S=vec4(0.);vec3 NN=vec3(0.);vec2 ax=dFdx(U),ay=dFdy(U),bx=dFdx(U2),by=dFdy(U2);float wt=0.;
+     if(wG>.02){gLay(uG1c,uG1n,uG1m,wG*(1.-gRock),U,U2,ax,ay,bx,by,fr,S,NN,wt);}
+     if(wD>.02){gLay(uG2c,uG2n,uG2m,wD*(1.-gRock),U,U2,ax,ay,bx,by,fr,S,NN,wt);}
+     float w3=max(wSa,wSn);if(w3>.02){gLay(uG3c,uG3n,uG3m,w3*(1.-gRock),U,U2,ax,ay,bx,by,fr,S,NN,wt);}
+     vec3 an=abs(vGWN);vec2 RU=an.y>.75?wuv*.36:(an.x>an.z?vGWPos.zy:vGWPos.xy)*.36;vec2 rx=dFdx(RU),ry=dFdy(RU);if(max(abs(rx.x),abs(ry.y))>.5){rx=vec2(.004);ry=vec2(.004);}
+     if(gRock>.02){gLay(uG4c,uG4n,uG4m,gRock,RU,RU*.31,rx,ry,rx*.31,ry*.31,fr,S,NN,wt);}
+     S/=max(wt,1e-4);NN/=max(wt,1e-4);gDet=S.a;gNX=NN.xy;
+     vec3 base=gc*(.80+macro*.40);base=mix(base,vec3(lum)*vec3(1.02,.98,.92),gRock*.55);base*=mix(vec3(1.),vec3(1.10,1.05,.80),wG*smoothstep(.45,.75,macro));base*=mix(1.,.8,wSn);
+     c=base*mix(vec3(1.),S.rgb,.92);c=mix(c,c*vec3(.58,.54,.49),gMud*.7*(1.-S.a*.5));}
    diffuseColor.rgb=c;}`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*(.9+gDet*.2)-gRock*.08-gMud*.3,.3,1.);')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-  {float bs=(.55+gRock*1.6-uSnow*.25)*uBump*1.6;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 n0=normal;vec3 r1=cross(sy,n0),r2=cross(n0,sx);float fd=dot(sx,r1);
+  if(uGR>.5){vec3 nw=normalize(vGWN+vec3(gNX.x,0.,gNX.y)*uGNS*uBump);normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}else {float bs=(.55+gRock*1.6-uSnow*.25)*uBump*1.6;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 n0=normal;vec3 r1=cross(sy,n0),r2=cross(n0,sx);float fd=dot(sx,r1);
    float bx=dFdx(gDet)*bs,by=dFdy(gDet)*bs;vec3 gr=sign(fd)*(bx*r1+by*r2);normal=normalize(abs(fd)*n0-gr);}`);
   };
-  m.customProgramCacheKey=()=>'ground'+(snow?1:0);
+  m.customProgramCacheKey=()=>'ground2'+(snow?1:0);
   return m;}
