@@ -3986,6 +3986,7 @@ function campIntro(def,q){const C=new V3(q.c[0],H(q.c[0],q.c[1]),q.c[1]),S0=DW.s
   if(STORY[CUR].kundan&&!NET.client&&!allies.some(a=>a.alive&&a.name==='SEPOY KUNDAN NEGI')){const x=pl.pos.x+1.6,z=pl.pos.z+1.8;const a=spawnAlly(x,z,x,z);a.name='SEPOY KUNDAN NEGI';a.hero=true;}return r;};}
 {const _cd=clearDynamic;clearDynamic=function(){DW.npcs&&npcClear();pl.drag=null;pl.lad=null;return _cd();};}
 window.__b19={waterAt,ladderNear,ladGrab,coverSpot,STORY,tower,get npcs(){return DW.npcs}};
+{const _su=setupMission;setupMission=function(){setGroundSet(BASE,['grass','soil','sand','rock'],texCap(1024,512,512),isTouch?4:8);return _su();};}
 /* ==== B19 END */
 
 
