@@ -18,7 +18,7 @@ export const PATH={
   ammo:'props/ammo_crate',crates:'props/crate_stack',drum:'props/oil_drum',radio:'props/field_radio',docs:'props/documents',rubble:'props/rubble_pile',chute:'props/supply_chute'
 };
 // models that get exact mesh collision (walk inside, climb stairs, bullets hit real walls)
-const MESHCOL=new Set(['farmhouse','barn','ruinA','ruinB','belgian','church','bridge','bridgeTower','gate','corridor','foxhole','mgNest']);
+const MESHCOL=new Set(['farmhouse','barn','ruinA','ruinB','belgian','church','bridge','bridgeTower','gate','corridor','foxhole','mgNest','rock','rockSnow']);
 
 export const MODELS={};const PENDING={};
 export const COLMAT=new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide});
