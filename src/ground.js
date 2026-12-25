@@ -90,11 +90,12 @@ export function makeGroundMaterial(detail,{snow=false,anisotropy=8,roughness=.94
      S/=max(wt,1e-4);NN/=max(wt,1e-4);gDet=S.a;gNX=NN.xy;
      vec3 base=gc*(.80+macro*.40);base=mix(base,vec3(lum)*vec3(1.02,.98,.92),gRock*.55);base*=mix(vec3(1.),vec3(1.10,1.05,.80),wG*smoothstep(.45,.75,macro));base*=mix(1.,.8,wSn);
      c=base*mix(vec3(1.),S.rgb,.92);c=mix(c,c*vec3(.58,.54,.49),gMud*.7*(1.-S.a*.5));}
+   {float l2=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(l2),c,.70)*vec3(1.08,1.,.88),wG*(1.-uSnow));}
    diffuseColor.rgb=c;}`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*(.9+gDet*.2)-gRock*.08-gMud*.3,.3,1.);')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   if(uGR>.5){vec3 nw=normalize(vGWN+vec3(gNX.x,0.,gNX.y)*uGNS*uBump);normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}else {float bs=(.55+gRock*1.6-uSnow*.25)*uBump*1.6;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 n0=normal;vec3 r1=cross(sy,n0),r2=cross(n0,sx);float fd=dot(sx,r1);
    float bx=dFdx(gDet)*bs,by=dFdy(gDet)*bs;vec3 gr=sign(fd)*(bx*r1+by*r2);normal=normalize(abs(fd)*n0-gr);}`);
   };
-  m.customProgramCacheKey=()=>'ground2'+(snow?1:0);
+  m.customProgramCacheKey=()=>'ground21'+(snow?1:0);
   return m;}

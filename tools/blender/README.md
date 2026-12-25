@@ -8,3 +8,9 @@
 - `wreck.py x <out> <res>`: burnt Sherman
 - `fit_heads.mjs <in.glb> <out.glb>`: fits soldiers' heads and helmets, run once on the pre-2.0 models
 - `hats.py <pagri|brodie|slouch>`: turban, helmet, hat, hair and beards
+
+- `horizon.py`, `horizon_pack.py`: distant landscape strips (light, haze, material, cover packed in RGBA)
+- `leaf.py`, `tree.py`, `bark.py`: leafy boughs, grown oak and jungle trees with far views
+- `building_detail.py <name> [t]`: corner stones, window surrounds, gutters. Run on the pre-2.1 buildings only
+- `rubble.py`: rubble pile
+- `../sky/`: C renderers for the 13 skies and the smoke frames
